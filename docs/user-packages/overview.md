@@ -1,11 +1,11 @@
 ---
 title: User Packages Overview
-description: How Volt's compiled user library works — plugins, the plugin host, and the editor-plugin-api SDK boundary.
+description: How Volt's compiled User Library works — plugins, the host, and the user/sdk ABI boundary.
 ---
 
 # User Packages Overview
 
-Volt's extension system is a **compiled user library**. Every plugin is a Rust module under `user/`, compiled into a shared library that the editor loads at startup:
+Volt's extension system is a **compiled User Library**. Every plugin is an Odin module under `user/`, compiled into a shared library that the editor loads at startup:
 
 | Platform | Library name |
 | --- | --- |
@@ -13,44 +13,43 @@ Volt's extension system is a **compiled user library**. Every plugin is a Rust m
 | Linux | `libuser.so` |
 | macOS | `libuser.dylib` |
 
-The Cargo package is named `volt-user`; the built library artifact is named `user`.
-
 ## Architecture
 
 ```
 volt (binary)
-  → editor-plugin-host   loads packages, wires hooks & commands
-  → user/sdk             stable ABI (crate editor-plugin-api)
-  → user/ (volt-user)    your compiled plugins
-       ├─ lib.rs         package registry & UserLibraryImpl
-       ├─ vim.rs, oil.rs, calculator.rs, …
-       └─ lang/          per-language packages
+  → libs/host     loads the User Library over a versioned C ABI
+  → user/sdk      stable Plugin SDK types + helpers
+  → user/         your compiled plugins
+       ├─ user.odin     package registry (volt_user_packages)
+       ├─ vim.odin, oil.odin, calculator.odin, …
+       └─ lang/         per-language registrations
 ```
 
-- **Plugin host** (`crates/editor-plugin-host`) reads `PluginPackage` metadata and registers commands, keybindings, hooks, and buffers.
-- **SDK** (`user/sdk`, crate `editor-plugin-api`) is the only stable ABI boundary. Builtin plugins author against the SDK (plus crates.io), not against internal engine crates.
-- The user library builds as both a **cdylib** (runtime load) and an **rlib** (dev / in-process API).
+- **Host** (`libs/host`) activates `auto_load` packages into commands, keybindings, and hooks.
+- **SDK** (`user/sdk`) is the only stable ABI boundary. Builtin plugins author against the SDK, not internal engine packages.
+- The User Library exports `volt_user_abi_version`, `volt_user_packages`, and `volt_user_chrome` (plus optional language / theme / snippet exports).
 
 ## User Source Tree (release installs)
 
-Release builds can ship a **User Source Tree** beside the binary so you can edit builtin plugins and rebuild without the full Volt git checkout:
+Release builds ship a **User Source Tree** beside the binary so you can edit builtin plugins and rebuild without the full Volt git checkout.
 
-```bash
-cd /path/to/install/user
-cargo build --release -p volt-user
+```powershell
+./build.ps1 build   # ships build/user/ with user/build.ps1 → ../user.dll
 ```
 
-Inside a running release editor, `workspace.compile` prefills that build and hot-reloads the new library. See [Hot reload](/user-packages/hot-reload).
+Open `build/user` as the Project Workspace (default when present), then `workspace.compile` / `Shift+F5` or `workspace.reload-user-library` to hot-reload. Staging lives under `volt-user-hot/` beside `user.dll`.
+
+See [Hot reload](/user-packages/hot-reload).
 
 ## What lives in the user package
 
 | Kind | Examples | Rebuild? |
 | --- | --- | --- |
-| Feature plugins | `vim`, `oil`, `lsp`, `git`, `terminal` | Yes (Rust) |
-| Language packages | `lang-rust`, `lang-python`, … | Yes |
-| Runtime YAML | `config/ui.yaml`, `config/oil.yaml` | Usually no |
-| Themes | `themes/*.toml`, `global.toml` | Usually no |
-| Trait wiring | evaluators, autocomplete backends | Yes |
+| Feature plugins | `vim`, `oil`, `lsp`, `git`, `terminal` | Yes |
+| Language registrations | `user/lang/*.odin` | Yes |
+| Runtime config | `config/global.toml` | Usually no |
+| Themes | `themes/*.toml` | Usually no |
+| Snippets | `snippets/<lang>/*.vsnip` | Usually no |
 
 ## Common help questions
 

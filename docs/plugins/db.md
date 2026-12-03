@@ -12,7 +12,7 @@ The **db** plugin turns Volt into a lightweight database workbench: connect to d
 | | |
 | --- | --- |
 | Package name | `db` |
-| Module | `user/db.rs` |
+| Module | `user/db.odin` |
 
 ## What it does
 

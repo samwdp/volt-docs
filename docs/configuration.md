@@ -1,115 +1,125 @@
 ---
 title: Configuration
-description: Runtime YAML configuration for Volt — workspace, UI, oil, ACP, hot reload, and when you still need to rebuild.
+description: Runtime TOML configuration for Volt — workspace, UI, oil, ACP, hot reload, and when you still need to rebuild.
 ---
 
 # Configuration
 
-Volt keeps day-to-day settings in YAML under `user/` so you can change behavior **without rebuilding** the user package. Package metadata (commands, hooks, keybindings declared in Rust) still requires a rebuild of `volt-user`.
+Volt keeps day-to-day settings in `config/global.toml` so you can change behavior **without rebuilding** the User Library. Package metadata (commands, hooks, keybindings declared in `user/*.odin`) still requires a rebuild.
 
-## Master config file
+## State directory
 
-`user/config.yaml` is a **reference table**, not a YAML include:
+Per-user state lives outside the repo (`libs/settings`):
 
-```yaml
-workspace: config/workspace.yaml
-acp: config/acp.yaml
-ui: config/ui.yaml
-oil: config/oil.yaml
-```
+- `VOLT_STATE_DIR` when that environment variable is set and not empty
+- Otherwise `%LOCALAPPDATA%\volt` on Windows
 
-Volt reads the master file, then loads each child file at runtime through `user/config.rs`.
+| File | Holds |
+| --- | --- |
+| `active-theme.txt` | Theme id last chosen with `Enter` in the theme picker; restored at start |
+| `projects.json` | Known projects (git repositories and worktrees) |
+| `marked-workspaces.txt` | The Mark List (`workspace.mark`, `workspace.marks`, `workspace.marked-1` … `4`) |
+| `browser-bookmarks.json` | Browser bookmarks saved with `browser.bookmark-add` |
+| `snippets\<language>\` | Your own `.vsnip` files, read alongside repo `snippets/` |
+| `webview2\` | WebView2 profile data. Set `VOLT_WEBVIEW=0` to keep Browser Buffers text-only |
 
-## Config sections
+## Config file
 
-### Workspace discovery
-
-`user/config/workspace.yaml` controls where the project picker searches:
-
-```yaml
-project_search_roots:
-  - path: P:\
-    max_depth: 4
-  - path: C:\Users\you\
-    max_depth: 4
-```
-
-Missing paths are filtered out automatically.
-
-### UI, terminal, and pane defaults
-
-`user/config/ui.yaml` covers picker truncation, ligatures, pane layout, and the terminal shell:
-
-```yaml
-terminal:
-  program: pwsh
-  args: ["-NoLogo"]
-```
-
-Changing the terminal shell this way does **not** require rebuilding the user package.
-
-### Oil directory browser
-
-`user/config/oil.yaml`:
-
-```yaml
-defaults:
-  show_hidden: true
-  sort_mode: type-then-name
-  trash_enabled: true
-
-keybindings:
-  open_entry: Enter
-  toggle_hidden: "."
-```
-
-### ACP clients
-
-`user/config/acp.yaml` lists ACP clients, dock toggles, commands, args, env, and cwd.
-
-## Plugins backed by YAML today
-
-| Plugin module | Config section | Runtime changes |
-| --- | --- | --- |
-| `workspace.rs` | `workspace` | Project search roots / `max_depth` |
-| `acp.rs` | `acp` | Client list and launch settings |
-| `picker.rs` | `ui` | Picker label truncation |
-| `ligatures.rs` | `ui` | Font ligatures |
-| `pane.rs` | `ui.pane` | Golden-ratio pane sizing |
-| `terminal.rs` | `ui.terminal` | Default shell |
-| `oil.rs` | `oil` | Hidden files, sort, trash, oil keys |
-
-## Themes and fonts
-
-Theme colors live in `user/themes/*.toml`. Shared options (font, font size, scrolloff, language defaults) live in `user/themes/global.toml`:
+Volt reads one TOML file, `config/global.toml`. Earlier trees also had `themes/global.toml`, which is **no longer read** — if it is still there, Volt warns and settings come from `config/global.toml` only.
 
 ```toml
 [options]
 font = "Liga Berkeley Mono"
-font_size = 18
+font_size = 20
+line_height = 1.0
 scrolloff = 5
+"ui.line-number.relative" = true
+"window.transparency" = "mica-tabbed"
+"window.opacity" = 0.9
+
+[ui]
+ligatures = true
+show_fps = false
+golden_ratio_panes = true
+
+[terminal]
+program = "pwsh"
+args = ["-NoLogo"]
+
+[workspace]
+roots = ["P:/", "W:/", "C:/Users/me"]
+depth = 4
+
+[oil]
+show_hidden = false
+sort = "name"
+trash = true
+
+[[acp.clients]]
+id = "agent"
+label = "Cursor Agent(ACP)"
+command = "agent"
+args = ["acp", "--yolo"]
+logo = "acp/agent.svg"
+
+[langs.python]
+indent = 4
+use_tabs = false
+format_on_save = true
 ```
 
-Default theme id is selected in `user/theme.rs` (`DEFAULT_THEME_ID`). The theme picker opens with `F6` by default.
+### Sections
 
-## Hot reload
+- **`[options]`** — font, sizes, window materials, dotted option names (quote them)
+- **`[ui]`** — ligatures, FPS overlay, golden-ratio panes
+- **`[terminal]`** — `program`, `args` for ConPTY shells
+- **`[workspace]`** — `roots`, `depth` for project discovery (defaults: `P:\`, `W:\`, home, depth 4). `VOLT_PROJECT_ROOTS` (`;`-separated) overrides `roots` for tests
+- **`[oil]`** — `show_hidden`, `sort` (`"name"` / `"name-desc"` / `"recent"`), `trash`
+- **`[[acp.clients]]`** — ACP catalog rows (`id`, `label`, `command`/`program`, `args`, `logo` under `assets/`). Empty/omitted → built-in defaults
+- **`[langs.<id>]`** — `indent`, `use_tabs`, `format_on_save`
 
-The SDL shell watches YAML and theme files and reloads compatible settings while Volt is running. Structural plugin changes — new packages, new commands, new Rust keybindings — still need:
+### Hot reload
 
-```bash
-cargo build -p volt-user
+Volt watches `config/global.toml` (~500 ms) and reapplies settings when the file changes, including the ACP catalog, with a `settings reloaded` toast. No rebuild.
+
+### Config problems
+
+Volt does not silently ignore mistakes. Each problem becomes a warning that names the line (and the key):
+
+- **Syntax errors** — nothing from the file is applied; Volt runs on defaults
+- **Unknown sections / keys / wrong types**
+- **Out-of-range values** — clamped to the allowed range
+
+At startup a toast shows `config: N problem(s)`, and each warning is logged.
+
+Allowed ranges (clamped):
+
+| Key | Range |
+| --- | --- |
+| `font_size`, `emoji_font_size` | `4..200` |
+| `line_height` | `0.5..3` |
+| `cursor_roundness` | `0..32` |
+| `corner_radius` | `0..64` |
+| `"window.opacity"` | `0..1` |
+| `scrolloff` | `0..999` |
+| `[workspace] depth` | `0..12` (`0` means default 4) |
+| `[langs.<id>] indent` | `0..16` |
+
+## Themes and fonts
+
+Theme colors live in `themes/*.toml`. Shared options (font, font size, line height, scrolloff, window materials) live in `config/global.toml` — not in a theme file.
+
+Default theme id is `gruvbox-dark` (`libs/theme` / `[options] theme` in config). The theme picker opens with `F6`. See [Change theme and font](/guides/change-theme).
+
+## When you still need to rebuild
+
+Structural plugin changes — new packages, new commands, new keybindings in `user/*.odin` — need:
+
+```powershell
+./build.ps1 build
 ```
 
-or, from a release install, the in-editor `workspace.compile` command. See [Hot reload](/user-packages/hot-reload).
-
-## Add config to your own plugin
-
-1. Create `user/config/myplugin.yaml`
-2. Add a pointer in `user/config.yaml` (`myplugin: config/myplugin.yaml`)
-3. Extend `user/config.rs` with a `Deserialize` section and load it in `load_from_root`
-4. Read values with `crate::config::load().myplugin`
-
-Keep parsing centralized in `config.rs` so every plugin shares one schema and reload path.
+or, from a release install, `workspace.compile`. See [Hot reload](/user-packages/hot-reload).
 
 ## Related help topics
 

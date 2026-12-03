@@ -12,7 +12,7 @@ The **rainbow-parens** plugin colors matching delimiters by nesting depth using 
 | | |
 | --- | --- |
 | Package name | `rainbow-parens` |
-| Module | `user/rainbow_parens.rs` |
+| Module | `user/rainbow_parens.odin` |
 
 ## What it does
 
@@ -34,6 +34,12 @@ The **rainbow-parens** plugin colors matching delimiters by nesting depth using 
 ## Notes
 
 Enablement can also be driven by `ui.rainbow_parens_enabled` in config.
+draws rainbow brackets in highlighted Buffers (`libs/editor/parens.odin`, `libs/app/diagnostics.odin`):
+
+- Each bracket gets the colour for its nesting depth from theme tokens `rainbow.paren.depth.1` … `rainbow.paren.depth.8` (cycling past 8).
+- Brackets inside strings and comments are skipped, so a `"("` in a string does not shift the colours after it.
+- Depths are computed once per edit, not per frame.
+
 ## Related pages
 
 - [Builtin plugin catalog](/plugins/catalog)

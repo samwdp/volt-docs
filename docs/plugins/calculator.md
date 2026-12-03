@@ -7,12 +7,12 @@ description: What the calculator plugin does — expression evaluator buffer wit
 
 **Help query:** "What does the calculator plugin do?" / "How do I use the calculator?" / "How do I evaluate expressions in Volt?"
 
-The **calculator** plugin (`user/calculator.rs`) provides an **expression evaluator buffer**. You write assignments and math expressions in an Input pane, evaluate them, and read results in an Output pane — without leaving the editor.
+The **calculator** plugin (`user/calculator.odin`) provides an **expression evaluator buffer**. You write assignments and math expressions in an Input pane, evaluate them, and read results in an Output pane — without leaving the editor.
 
 | | |
 | --- | --- |
 | Package name | `calculator` |
-| Module | `user/calculator.rs` |
+| Module | `user/calculator.odin` |
 | Buffer name | `*calculator*` |
 | Buffer kind | `calculator` |
 
@@ -59,7 +59,7 @@ Press `Ctrl+c Ctrl+c`. Output shows the evaluated results. Change values, evalua
 
 ## Language surface
 
-Supported ideas (see `user/calculator.rs` for the full implementation):
+Supported ideas (see `user/calculator.odin` for the full implementation):
 
 - Arithmetic operators and parentheses
 - Assignments reused by later lines

@@ -1,13 +1,13 @@
 ---
 title: Edit a User Plugin
-description: How to edit builtin Volt plugins — change keybindings, add commands, modify vim, oil, compile, terminal, and statusline.
+description: How to edit builtin Volt plugins — change keybindings, add commands, modify vim, oil, compile, terminal, and chrome.
 ---
 
 # Edit a User Plugin
 
 **Help query:** "How do I edit X plugin?" / "How do I change vim keybindings?" / "How do I customize a builtin plugin?"
 
-All builtin plugins are ordinary Rust modules under `user/`. Open the module, change it, then [rebuild the user package](/user-packages/build) unless the setting already lives in YAML/TOML.
+All builtin plugins are ordinary Odin modules under `user/`. Open the module, change it, then [rebuild the user package](/user-packages/build) unless the setting already lives in TOML.
 
 ## Find the right file
 
@@ -15,119 +15,70 @@ Use the [plugin catalog](/plugins/catalog) to map package name → module. Examp
 
 | You want to edit… | Open… |
 | --- | --- |
-| Vim chords / leader | `user/vim.rs` |
-| Compile / `F5` | `user/compile.rs` |
-| Oil browser | prefer `user/config/oil.yaml`, else `user/oil.rs` |
-| Terminal shell | prefer `user/config/ui.yaml` |
-| Calculator buffer | `user/calculator.rs` |
-| LSP lifecycle | `user/lsp.rs` |
-| Statusline | `user/statusline.rs` |
-| Default theme | `user/theme.rs` + `user/themes/` |
+| Vim chords / leader | `user/vim.odin` |
+| Compile / debug / DAP | `user/compile.odin` |
+| Oil browser | prefer `[oil]` in `config/global.toml`, else `user/oil.odin` |
+| Terminal shell | prefer `[terminal]` in `config/global.toml` |
+| Calculator buffer | `user/calculator.odin` |
+| LSP lifecycle | `user/lsp.odin` |
+| Statusline / chrome | `user/chrome.odin` |
+| Theme tokens export | `user/theme.odin` + `themes/*.toml` |
 
 ## Changing keybindings
 
-Find `.with_key_bindings(vec![...])` in the plugin's `package()` (or buffer-local bindings) and change the chord string.
+Find the `kb(...)` entries in the plugin module and change the chords.
 
-**Example — compile from `F5` to `Ctrl+B`** in `user/compile.rs`:
+**Example — recompile from `Shift+F5` to `Ctrl+B`** in `user/compile.odin`:
 
-```rust
+```odin
 // Before
-PluginKeyBinding::new("F5", "workspace.compile", PluginKeymapScope::Global),
+kb("workspace.recompile", .Global, .Any, kc(F5, MOD_SHIFT)),
 
 // After
-PluginKeyBinding::new("Ctrl+B", "workspace.compile", PluginKeymapScope::Global),
-```
-
-**Example — Vim leader** in `user/vim.rs`:
-
-```rust
-const LEADER_KEY: &str = "Comma"; // was "Space"
+kb("workspace.recompile", .Global, .Any, kc('b', MOD_CTRL)),
 ```
 
 More: [Change keybindings](/guides/change-keybindings).
 
 ## Adding a command to an existing plugin
 
-Append a `PluginCommand` inside `.with_commands(vec![...])`.
-
-**Example — save-all on the buffer package** in `user/buffer.rs`:
-
-```rust
-PluginCommand::new(
-    "buffer.save-all",
-    "Saves all modified file buffers.",
-    vec![PluginAction::emit_hook("workspace.save", None::<&str>)],
-)
-```
+Append a `Command_Spec` (or build an `sdk.Command` directly) and include it in `sdk.make_package`.
 
 Rebuild, then run the new command from the palette.
 
 ## Changing the terminal shell (no rebuild)
 
-Edit `user/config/ui.yaml`:
+Edit `config/global.toml`:
 
-```yaml
-terminal:
-  program: pwsh
-  args: ["-NoLogo"]
+```toml
+[terminal]
+program = "pwsh"
+args = ["-NoLogo"]
 ```
 
 See [Change the terminal shell](/guides/change-terminal-shell).
 
-## Oil defaults and chords (no rebuild)
+## Oil defaults (no rebuild)
 
-Edit `user/config/oil.yaml`:
-
-```yaml
-defaults:
-  show_hidden: true
-  sort_mode: type-then-name
-  trash_enabled: true
-
-keybindings:
-  open_entry: Enter
-  toggle_hidden: "."
+```toml
+[oil]
+show_hidden = false
+sort = "name"
+trash = true
 ```
 
-## Adding a build command for a language
+## Statusline
 
-In `user/compile.rs`, extend `default_build_command()`:
+Edit `statusline_segments` in `user/chrome.odin`, then rebuild.
 
-```rust
-pub fn default_build_command(language: &str) -> Option<&'static str> {
-    let commands: &[(&str, &str)] = &[
-        ("rust", "cargo build"),
-        ("typescript", "npm run build"),
-        ("zig", "zig build"),
-    ];
-    commands
-        .iter()
-        .find_map(|(lang, cmd)| (*lang == language).then_some(*cmd))
-}
-```
+## Checklist
 
-## Editing the statusline
+1. Decide: Odin change → `./build.ps1 build` (or `workspace.compile`); TOML change → save and wait for hot reload
+2. Verify with `./build.ps1 run-hidden` or an interactive run
+3. Confirm the command / chord in the keybindings picker (`F7`)
 
-`user/statusline.rs` renders from a `StatuslineContext` (`vim_mode`, `buffer_name`, `line`, `column`, `git_branch`, `lsp_diagnostics`, …). Edit the rendering functions, then rebuild.
+## Related pages
 
-## Themes and fonts
-
-- Default theme id: `DEFAULT_THEME_ID` in `user/theme.rs`
-- Colors: `user/themes/<id>.toml`
-- Font / shared options: `user/themes/global.toml`
-
-Theme picker: `F6` by default. Guide: [Change theme and font](/guides/change-theme).
-
-## After you edit
-
-1. Decide: Rust change → `cargo build -p volt-user` (or `workspace.compile`)
-2. YAML/theme change → save and confirm hot reload
-3. Verify with `--bootstrap-demo` / command palette / chord
-4. `cargo xtask clippy` before committing
-
-## Related help topics
-
-- [Plugin catalog](/plugins/catalog)
-- [Create a new plugin](/user-packages/create-plugin)
+- [Create a plugin](/user-packages/create-plugin)
+- [Build](/user-packages/build)
 - [Configuration](/configuration)
-- [Hot reload](/user-packages/hot-reload)

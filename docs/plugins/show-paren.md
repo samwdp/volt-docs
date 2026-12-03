@@ -12,7 +12,7 @@ The **show-paren** plugin highlights the matching delimiter under/near the curso
 | | |
 | --- | --- |
 | Package name | `show-paren` |
-| Module | `user/show_paren.rs` |
+| Module | `user/show_paren.odin` |
 
 ## What it does
 
@@ -35,6 +35,11 @@ The **show-paren** plugin highlights the matching delimiter under/near the curso
 ## Notes
 
 Enablement can also be driven by `ui.show_paren_enabled` in config.
+draws the matching bracket (`libs/editor/parens.odin`, `libs/app/diagnostics.odin`):
+
+- The bracket at the cursor and its partner get a `ui.show-paren.match` background; an unmatched or wrong partner gets `ui.show-paren.mismatch`.
+- Brackets inside strings and comments are skipped when pairing.
+
 ## Related pages
 
 - [Builtin plugin catalog](/plugins/catalog)

@@ -12,7 +12,7 @@ The **pdf** plugin controls native PDF buffers: next/previous page, rotate clock
 | | |
 | --- | --- |
 | Package name | `pdf` |
-| Module | `user/pdf.rs` |
+| Module | `user/pdf.odin` |
 
 ## What it does
 

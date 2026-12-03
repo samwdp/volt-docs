@@ -2,7 +2,7 @@
 
 Product site and documentation for the [Volt](https://github.com/samwdp/volt) native text editor.
 
-Built with [VitePress](https://vitepress.dev/). The home page is the editor frontend (architecture, crates, commands); Markdown pages under `docs/` are the help corpus. Search is a custom **client-side TF-IDF** ranker — no AI, no embeddings, no backend. The site deploys as static files to GitHub Pages and is intended to replace the static `docs/` tree in the Volt repo as a submodule.
+Built with [VitePress](https://vitepress.dev/). The home page is the editor frontend (architecture, libraries, commands); Markdown pages under `docs/` are the help corpus. Search is a custom **client-side TF-IDF** ranker — no AI, no embeddings, no backend. The site deploys as static files to GitHub Pages and is intended to replace the static `docs/` tree in the Volt repo as a submodule.
 
 ## In-editor help
 
@@ -27,14 +27,14 @@ Docs are written so natural-language plugin questions rank well, for example:
 
 ## Agent skills (this repo)
 
-Project skills live under `.cursor/skills/`:
+Portable skills (any provider): `.agents/skills/`. Cursor also has thin wrappers under `.cursor/skills/` that point at the same files.
 
 | Skill | Use when |
 | --- | --- |
 | `create-volt-docs` | Add a new help-oriented docs page (plugin, guide, workflow) |
 | `refresh-volt-docs` | Sync existing docs from the Volt source tree and reindex search |
 
-Attach or name the skill in chat, or rely on description-based discovery.
+When working from the **Volt** parent repo after product changes, use the parent skills `.agents/skills/update-volt-docs` then `.agents/skills/commit-volt-docs` (spawned as a subagent per Volt `AGENTS.md`).
 
 ## Install
 
@@ -60,9 +60,9 @@ Flow:
 
 ```
 npm run build
-    → generate search index (prebuild)
-    → vitepress build
-    → static site in docs/.vitepress/dist
+ → generate search index (prebuild)
+ → vitepress build
+ → static site in docs/.vitepress/dist
 ```
 
 You do **not** commit or hand-edit the search index.
@@ -79,17 +79,17 @@ Authoritative plugin material is mirrored from the Volt repo (`P:/volt/docs/user
 
 ```
 Markdown files
-    ↓
+ ↓
 build-time indexing (docs/.vitepress/search/build-index.ts)
-    ↓
+ ↓
 docs/public/search-index.json
-    ↓
+ ↓
 browser loads index
-    ↓
+ ↓
 tokenize query
-    ↓
+ ↓
 TF-IDF relevance scoring
-    ↓
+ ↓
 ranked documentation pages
 ```
 
@@ -112,11 +112,11 @@ Edit `docs/.vitepress/search/weights.ts`:
 
 ```ts
 export const FIELD_WEIGHTS = {
-  title: 5,
-  headings: 4,
-  description: 3,
-  body: 1,
-  code: 0.25,
+ title: 5,
+ headings: 4,
+ description: 3,
+ body: 1,
+ code: 0.25,
 }
 ```
 

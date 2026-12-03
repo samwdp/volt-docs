@@ -1,27 +1,25 @@
 ---
 title: Change the Terminal Shell
-description: Configure Volt's builtin terminal shell via user/config/ui.yaml without rebuilding.
+description: How to change Volt's default terminal program and arguments in config/global.toml.
 ---
 
 # Change the Terminal Shell
 
-**Help query:** "How do I change the terminal shell?" / "How do I use pwsh in Volt terminal?"
+**Help query:** "How do I change the terminal shell?" / "How do I use pwsh / nu in Volt?"
 
-Prefer YAML so the change applies at runtime.
+Edit `config/global.toml`:
 
-Edit `user/config/ui.yaml`:
-
-```yaml
-terminal:
-  program: pwsh
-  args: ["-NoLogo"]
+```toml
+[terminal]
+program = "pwsh"
+args = ["-NoLogo"]
 ```
 
-Save the file. The next terminal buffer opened through `user/terminal.rs` picks up the new shell via `crate::config::load()`.
+Save the file — Volt hot-reloads settings (~500 ms). No User Library rebuild.
 
-If `program` is empty, Volt falls back to the platform default compiled into the user library.
+`terminal.open` / `terminal.popup` spawn ConPTY sessions with that program. See [Terminal](/plugins/terminal) and [Configuration](/configuration).
 
 ## Related pages
 
 - [Configuration](/configuration)
-- [Plugin catalog — terminal](/plugins/catalog)
+- [Terminal Plugin](/plugins/terminal)

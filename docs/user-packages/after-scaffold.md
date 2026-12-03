@@ -1,122 +1,53 @@
 ---
-title: After Scaffolding a Plugin
-description: You have a scaffolded new Volt plugin module — register it, wire handlers, build, and verify. Checklist for what to do next.
+title: After Scaffold — What Next?
+description: Checklist after adding a new user plugin module — register it, build, and verify it loads.
 ---
 
-# After Scaffolding a Plugin — What Next?
+# After Scaffold — What Next?
 
-**Help query:** "I have a scaffolded new plugin what do I do next?" / "Plugin scaffold next steps" / "My new plugin doesn't show up"
+**Help query:** "I scaffolded a plugin — what next?" / "Why doesn't my new plugin load?"
 
-Volt does not ship a generator today, but the situation is the same whether you copied `hello.rs`, duplicated `pane.rs`, or an external tool dropped a stub module: **a file on disk is not enough**. The host only sees packages listed from `user/lib.rs`.
+Volt does not ship a generator today, but the situation is the same whether you copied a builtin, duplicated `pane.odin`, or an external tool dropped a stub module: **a file on disk is not enough**. The host only sees packages listed from `user/user.odin`.
 
-Follow this order.
+## 1. Export a package builder
 
-## 1. Confirm the module exports `package()`
-
-Your file must expose:
-
-```rust
-pub fn package() -> PluginPackage { /* ... */ }
+```odin
+@(private)
+build_hello_package :: proc "contextless" () -> sdk.Package { /* ... */ }
 ```
 
-At minimum include a unique `name`, `auto_load: true` while developing, one command, and optionally a keybinding. See [Create a plugin](/user-packages/create-plugin) for a full stub.
+## 2. Register it
 
-## 2. Register the module in `user/lib.rs`
+In `user/user.odin`:
 
-Two edits are required:
+- Bump the `packages` array length
+- Call `packages[N] = build_hello_package()` inside `build_packages`
 
-```rust
-pub mod my_plugin; // near the other pub mod lines
+## 3. Build and verify
+
+```powershell
+./build.ps1 build
+./build.ps1 run-hidden
+./build.ps1 run
 ```
 
-```rust
-pub fn packages() -> Vec<PluginPackage> {
-    let mut pkgs = vec![
-        // ...
-        my_plugin::package(),
-    ];
-    pkgs.extend(lang::packages());
-    pkgs
-}
-```
+From a release User Source Tree: open `build/user`, then `workspace.compile` (or run `./build.ps1` there).
 
-If you only did one of these, the crate may compile while the plugin still never loads.
+## 4. Confirm in the editor
 
-## 3. Wire optional host callbacks
+- Command palette shows your command
+- Chord works (if any)
+- Keybindings picker (`F7`) lists the binding
 
-Ask whether your scaffold needs more than metadata:
+## Common misses
 
-| Feature | Where to wire |
-| --- | --- |
-| Buffer evaluate handler | `UserLibraryImpl::run_plugin_buffer_evaluator` in `user/lib.rs` |
-| Autocomplete provider | `user/autocomplete.rs` → `backends()` |
-| Hover provider | Hover registration used by your buffer kind |
-| Custom `run_volt_command` | `UserLibraryImpl::run_volt_command` if you handle named commands |
-| YAML settings | `user/config.yaml` + `user/config.rs` |
-| Language grammar | `user/lang/mod.rs` `packages()` **and** `syntax_languages()` |
+1. Change Odin → rebuild User Library (or `workspace.compile`)
+2. Forgot to bump the `packages` array length
+3. `auto_load = false` and you never activated the package
+4. Expected a metadata change but only edited `config/global.toml`
 
-Skipping this step is the usual reason a buffer opens but evaluate / completions do nothing.
+## Related pages
 
-## 4. Build the user package
-
-```bash
-cargo build -p volt-user
-```
-
-From a release User Source Tree:
-
-```bash
-cargo build --release -p volt-user
-# or run workspace.compile inside Volt
-```
-
-Full details: [Build the user package](/user-packages/build).
-
-## 5. Verify registration
-
-```bash
-cargo run -p volt -- --bootstrap-demo
-```
-
-Confirm your package name appears in the printed list.
-
-Then smoke-test:
-
-```bash
-cargo run -p volt -- --shell-hidden
-cargo run -p volt
-```
-
-Exercise the command from the palette (`F3` / `:`) and any chord you bound.
-
-## 6. Iterate safely
-
-1. Change Rust → rebuild `volt-user` (or `workspace.compile`)
-2. Change YAML/themes → save and rely on hot reload
-3. Before sharing: `cargo xtask clippy` and `cargo xtask test`
-
-## 7. Common "scaffold done but broken" fixes
-
-| Symptom | Fix |
-| --- | --- |
-| Package missing from bootstrap demo | Missing `packages()` entry or `pub mod` |
-| Command missing from palette | Rebuild not picked up; wrong library loaded |
-| Keybinding does nothing | Wrong `PluginKeymapScope` or Vim mode filter |
-| Evaluate does nothing | Handler not matched in `run_plugin_buffer_evaluator` |
-| Completions missing | Provider not added to `autocomplete::backends()` |
-| Clippy / CI fails | Remove `todo!` / `unwrap!`; run `cargo xtask clippy` |
-
-More: [Troubleshooting](/user-packages/troubleshooting).
-
-## Recommended reading order after a stub exists
-
-1. [Plugin concepts](/user-packages/concepts) — know the vocabulary
-2. Finish registration + build (this page)
-3. Copy patterns from [plugin catalog](/plugins/catalog) modules closest to your goal (`pane` for hooks, `calculator` for buffers, `lang/*` for languages)
-4. [Edit builtins](/user-packages/edit-plugin) when you are modifying an existing package instead of adding one
-
-## Related help topics
-
-- [Create a new user plugin](/user-packages/create-plugin)
-- [Build the user package](/user-packages/build)
-- [Hot reload](/user-packages/hot-reload)
+- [Create a plugin](/user-packages/create-plugin)
+- [Troubleshooting](/user-packages/troubleshooting)
+- [Build](/user-packages/build)

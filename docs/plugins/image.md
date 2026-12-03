@@ -12,7 +12,7 @@ The **image** plugin controls the native image viewer: zoom in/out/reset and tog
 | | |
 | --- | --- |
 | Package name | `image` |
-| Module | `user/image.rs` |
+| Module | `user/image.odin` |
 
 ## What it does
 

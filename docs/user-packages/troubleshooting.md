@@ -1,63 +1,41 @@
 ---
-title: User Package Troubleshooting
-description: Fix missing plugins, failed volt-user builds, keybinding issues, evaluate handlers, and hot-reload problems.
+title: Troubleshooting User Packages
+description: Common User Library build and load failures — missing packages, DLL locks, ABI mismatch, and config confusion.
 ---
 
-# User Package Troubleshooting
+# Troubleshooting User Packages
 
-**Help query:** "Why isn't my plugin loading?" / "user.dll build failed" / "command missing from palette"
+**Help query:** "Why won't my plugin load?" / "user.dll failed to load" / "workspace.compile failed"
 
-## Plugin does not appear
+## Plugin file exists but nothing happens
 
-1. Confirm `pub mod …` exists in `user/lib.rs`
-2. Confirm `…::package()` is listed in `packages()`
-3. Rebuild: `cargo build -p volt-user`
-4. Check `cargo run -p volt -- --bootstrap-demo` lists the package name
-5. Confirm Volt is loading the library you just built (`VOLT_USER_LIBRARY`, release vs debug, staged hot path)
+- Is `build_<name>_package` called from `build_packages()` in `user/user.odin`?
+- Was the `packages` array length bumped?
+- Did you rebuild (`./build.ps1 build` or `workspace.compile`)?
+- Is `auto_load` true?
 
-See [After scaffold](/user-packages/after-scaffold).
+## Build fails
 
-## Build failures
+- Check the Odin pin in `TOOLCHAIN.md` (`odin version` / `$env:ODIN`)
+- Ensure collections resolve (`build.ps1` passes `-collection:clients|libs|user`)
+- Read the compile popup / terminal output for the first error
 
-```bash
-cargo build -p volt-user
-cargo xtask clippy
-```
+## Windows: cannot overwrite user.dll
 
-Remember workspace policy:
+Use `workspace.compile` staging under `volt-user-hot/` beside the exe instead of overwriting a mapped `user.dll`. See [Hot reload](/user-packages/hot-reload).
 
-- no `unsafe`
-- no `todo!`, `dbg!`, or `unwrap()`
+## ABI version mismatch
 
-## Command missing from palette
+The host hard-errors when `volt_user_abi_version` disagrees with the running editor. Rebuild the User Library against the matching `user/sdk`.
 
-- Rebuild not applied / wrong DLL loaded
-- Typo in `PluginCommand` name
-- Package `auto_load` is `false` and never loaded
+## Config / theme edits do nothing
 
-## Keybinding does nothing
+- Expected a package metadata change but only edited TOML → rebuild
+- Oil/terminal settings live in `config/global.toml` — check [Configuration](/configuration)
+- Leftover `themes/global.toml` is ignored (settings come from `config/global.toml`)
 
-- Wrong `PluginKeymapScope` for the focused UI
-- Vim mode filter excludes the current mode
-- Chord conflicts with a higher-priority binding
-- Oil/terminal chords may live in YAML instead of Rust — check [Configuration](/configuration)
+## Related pages
 
-## Evaluate / buffer plugin broken
-
-- Handler id mismatch between `with_evaluate_handler` and `run_plugin_buffer_evaluator`
-- Missing match arm in `UserLibraryImpl`
-- Using outdated `PluginBufferSections` constructor — prefer the `vec![PluginBufferSection::new(...)]` form from `user/calculator.rs`
-
-## Hot reload / Windows DLL issues
-
-Use `workspace.compile` staging under `volt-user-hot/` instead of overwriting a mapped `user.dll`. See [Hot reload](/user-packages/hot-reload).
-
-## Config not applying
-
-- YAML syntax error keeps previous settings
-- Edited the wrong file / wrong install tree
-- Expected a Rust metadata change but only edited YAML
-
-## Still stuck?
-
-Collect Volt commit, redacted YAML, `cargo build -p volt-user` output, and `--bootstrap-demo` text, then open an issue on [samwdp/volt](https://github.com/samwdp/volt/issues).
+- [Build](/user-packages/build)
+- [Hot reload](/user-packages/hot-reload)
+- [Create a plugin](/user-packages/create-plugin)

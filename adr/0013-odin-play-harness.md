@@ -1,0 +1,3 @@
+# Play harness proves editor actions without daily dogfood
+
+Interactive correctness uses a **Play**: Odin test code calls a Play API (`open`, `chord`, `command`, `assert_cursor`, …) against the real editor engine on a hidden/offscreen SDL shell (production path, non-interactive). Plays assert explicit observables (cursor, mode, focused buffer/popup, visible row labels, buffer text slices)—not screenshots or full editor goldens. Example Plays: `play_vim` (chords → cursor/mode), popup open → navigate → select → resulting buffer. Unit tests still cover libraries. Plays run locally and in CI as the harness matures. Product language stays `CONTEXT.md`; Play is test infrastructure, not a user-facing noun.

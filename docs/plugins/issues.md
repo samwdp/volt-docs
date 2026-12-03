@@ -12,7 +12,7 @@ The **issues** plugin is Volt's workspace Issue Store. It provides an issues boa
 | | |
 | --- | --- |
 | Package name | `issues` |
-| Module | `user/issues.rs` |
+| Module | `user/issues.odin` |
 
 ## What it does
 

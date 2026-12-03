@@ -12,7 +12,7 @@ The **undotree** plugin opens undo history as a navigable picker so you can jump
 | | |
 | --- | --- |
 | Package name | `undotree` |
-| Module | `user/undotree.rs` |
+| Module | `user/undotree.odin` |
 
 ## What it does
 

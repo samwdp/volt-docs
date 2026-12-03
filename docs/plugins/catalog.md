@@ -13,20 +13,23 @@ Each builtin feature package has its **own documentation page** describing what 
 
 | Package | What it is | Docs |
 | --- | --- | --- |
-| `acp` | Agent Client Protocol clients, sessions, dock | [ACP Plugin](/plugins/acp) |
+| `acp` | Agent Client Protocol clients, sessions, ACP Subagents, Cursor CLI methods, dock | [ACP Plugin](/plugins/acp) |
 | `autocomplete` | Provider-backed insert completions | [Autocomplete Plugin](/plugins/autocomplete) |
-| `browser` | Embedded browser buffers | [Browser Plugin](/plugins/browser) |
+| `browser` | Embedded browser buffers, tabs, bookmarks, dock | [Browser Plugin](/plugins/browser) |
 | `buffer` | Save, close, wrap file buffers | [Buffer Plugin](/plugins/buffer) |
 | `calculator` | Expression evaluator Input/Output buffer | [Calculator Plugin](/plugins/calculator) |
 | `compile` | Workspace build, recompile, reload user lib | [Compile Plugin](/plugins/compile) |
 | `dap` | Debug Adapter Protocol sessions | [DAP Plugin](/plugins/dap) |
 | `db` | Database connections, SQL, schema, dashboard | [DB Plugin](/plugins/db) |
+| `dotnet` | NuGet list/search/install section buffers | [Dotnet Plugin](/plugins/dotnet) |
 | `git` | Magit-style status/commit/diff/log buffers | [Git Plugin](/plugins/git) |
+| `help` | Docs question prompt → search in browser split | [Help Plugin](/plugins/help) |
 | `hover` | Cursor hover overlay + providers | [Hover Plugin](/plugins/hover) |
 | `image` | Native image zoom / SVG mode | [Image Plugin](/plugins/image) |
 | `interactive` | Interactive readonly/input buffers | [Interactive Plugin](/plugins/interactive) |
 | `issues` | Workspace Issue Store board & capture | [Issues Plugin](/plugins/issues) |
 | `lsp` | Language servers, navigation, diagnostics | [LSP Plugin](/plugins/lsp) |
+| `markdown_pretty` | Markdown conceal markers + NFM icons | [Markdown Pretty Plugin](/plugins/markdown-pretty) |
 | `multicursor` | Multi-cursor match selections | [Multicursor Plugin](/plugins/multicursor) |
 | `oil` | oil.nvim-style directory buffers | [Oil Plugin](/plugins/oil) |
 | `pane` | Splits and pane layout | [Pane Plugin](/plugins/pane) |
@@ -34,6 +37,7 @@ Each builtin feature package has its **own documentation page** describing what 
 | `picker` | Fuzzy pickers + quickfix | [Picker Plugin](/plugins/picker) |
 | `rainbow-parens` | Depth-colored delimiter highlights | [Rainbow Parens Plugin](/plugins/rainbow-parens) |
 | `show-paren` | Matching delimiter / tag highlight | [Show Paren Plugin](/plugins/show-paren) |
+| `snippets` | `.vsnip` definitions, Snippet Mode, snippets Autocomplete Provider | [Snippets Plugin](/plugins/snippets) |
 | `terminal` | Builtin terminal buffers | [Terminal Plugin](/plugins/terminal) |
 | `treesitter` | Grammar install / recompile | [Tree-sitter Plugin](/plugins/treesitter) |
 | `undotree` | Undo history picker | [Undotree Plugin](/plugins/undotree) |
@@ -43,15 +47,15 @@ Each builtin feature package has its **own documentation page** describing what 
 
 ## Supporting modules (not packages)
 
-These shape the editor but are not `PluginPackage` entries in `packages()`:
+These shape the editor but are not `sdk.Package` entries in `build_packages()`:
 
 | Module | Role |
 | --- | --- |
-| `user/config.rs` | YAML load path |
-| `user/theme.rs` | Theme registry / default id |
-| `user/statusline.rs` | Statusline rendering |
-| `user/keymap.rs` | Extra keymap wiring |
-| `user/ligatures.rs` | Ligatures (YAML-backed) |
+| `config/global.toml` | Runtime settings |
+| `user/theme.odin` | Theme / language exports |
+| `user/chrome.odin` | Statusline + chrome theme tokens |
+| `user/keys.odin` | Key chord helpers (`kb` / `kc`) |
+| `libs/theme` | Default theme id + TOML theme load |
 
 ## Related pages
 

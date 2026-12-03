@@ -12,7 +12,7 @@ The **interactive** plugin opens interactive buffers for readonly display or use
 | | |
 | --- | --- |
 | Package name | `interactive` |
-| Module | `user/interactive.rs` |
+| Module | `user/interactive.odin` |
 
 ## What it does
 

@@ -12,7 +12,7 @@ The **hover** plugin shows a cursor-anchored hover overlay. Providers are ordere
 | | |
 | --- | --- |
 | Package name | `hover` |
-| Module | `user/hover.rs` |
+| Module | `user/hover.odin` |
 
 ## What it does
 
@@ -39,6 +39,8 @@ The **hover** plugin shows a cursor-anchored hover overlay. Providers are ordere
 ## Notes
 
 A `K` toggle chord constant exists in source; confirm whether it is bound in your build's `package()` keybindings.
+`K` (`hover.toggle`, Normal mode) opens hover at the cursor. Diagnostics under the cursor show immediately; the language server's hover is appended when it arrives. If there is nothing to show, Volt logs `hover: nothing under the cursor`. Press `Esc` or `K` again to close it. See [LSP](/plugins/lsp).
+
 ## Related pages
 
 - [Builtin plugin catalog](/plugins/catalog)

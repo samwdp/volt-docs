@@ -9,56 +9,61 @@ description: How Volt hot-reloads the user package with workspace.compile, stagi
 
 ## In a release install
 
-1. Open the released Volt binary (User Source Tree is the default workspace beside the executable).
-2. Run the command **`workspace.compile`** (default chord often `F5` via the compile package — confirm in your keybindings).
-3. The prompt prefills `cargo build --release -p volt-user`.
+1. Open the released Volt binary (User Source Tree is the default workspace beside the executable when `build/user` exists).
+2. Run **`workspace.compile`** (command palette / `F3`, or your custom chord).
+3. The host finds `build.ps1` and runs `powershell.exe -NoProfile -ExecutionPolicy Bypass -File build.ps1`.
 4. On success Volt:
-   - Copies the artifact to a unique path under `user/target/<profile>/volt-user-hot/`
+   - Streams build output into the `*compile <workspace>*` popup
+   - Copies the artifact to a unique path under `<exe>/volt-user-hot/`
    - Loads that copy into the running process
    - Shows a success notification
 
 Staging avoids overwriting a mapped library. That matters especially on **Windows**, where a loaded `user.dll` cannot be replaced in place.
 
+Use **`workspace.recompile`** (`Shift+F5`) to re-run the last build command, or **`workspace.reload-user-library`** to reload after an external rebuild.
+
 ## From source (dev loop)
 
-During development you usually rebuild and restart, or rebuild and relaunch:
-
-```bash
-cargo build -p volt-user
-cargo run -p volt
+```powershell
+./build.ps1 build
+./build.ps1 run
+# or edit build/user and use workspace.compile inside the running editor
 ```
 
 Headless checks:
 
-```bash
-cargo run -p volt -- --shell-hidden
-cargo run -p volt -- --bootstrap-demo
+```powershell
+./build.ps1 run-hidden
+./build.ps1 play
 ```
 
 ## Override library path
 
-```bash
-# Windows
-set VOLT_USER_LIBRARY=P:\volt\target\debug\user.dll
+```powershell
+$env:VOLT_USER_LIBRARY = "P:\volt\odinrewrite\build\user.dll"
+# or
+.\build\volt.exe --user-library P:\volt\odinrewrite\build\user.dll
 ```
-
-Point at the platform-specific artifact name.
 
 ## What hot-reloads without rebuilding
 
 | Asset | Mechanism |
 | --- | --- |
-| `user/config/*.yaml` | Config watcher / `config::load()` |
-| `user/themes/*.toml` | Theme watcher |
-| Rust package metadata | Requires rebuild (+ hot swap via `workspace.compile` in release) |
+| `config/global.toml` | Config watcher (~500 ms) |
+| `themes/*.toml` | Theme watcher |
+| `snippets/**/*.vsnip` | Snippet watcher |
+| Compiled package metadata | Requires rebuild (+ hot swap via `workspace.compile` in a User Source Tree) |
+
+## Boot staging
+
+At startup Volt stages a unique copy of `user.dll` under `<exe>/volt-user-hot/` so the build artifact stays overwriteable on Windows. A user-library workspace is detected when `sdk/sdk.odin` (or `user/sdk/sdk.odin`) is present.
 
 ## ABI notes
 
-The Plugin SDK is the stable boundary. Hot-reloaded cdylib copies may fall back to host-side workers for some capabilities until non-prefix ABI seams exist. Prefer rebuilding against a matching SDK when you change host APIs.
-
-See ADR 0008 in the Volt repository: *User Source Tree and Plugin SDK boundary*.
+The Plugin SDK is the stable boundary. Prefer rebuilding against a matching SDK when you change host APIs. See ADR 0011 (*Odin C FFI boundary*).
 
 ## Related help topics
 
+- [Compile Plugin](/plugins/compile)
 - [Build the user package](/user-packages/build)
 - [Troubleshooting](/user-packages/troubleshooting)

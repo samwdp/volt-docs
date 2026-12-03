@@ -1,31 +1,35 @@
 ---
 title: Change Keybindings
-description: How to change Volt keybindings in plugin Rust modules or oil YAML configuration.
+description: How to change Volt keybindings in user/*.odin plugin modules or oil/config TOML.
 ---
 
 # Change Keybindings
 
-**Help query:** "How do I change keybindings?" / "How do I rebind F5?" / "How do I change the vim leader?"
+**Help query:** "How do I change keybindings?" / "How do I remap keys in Volt?"
 
-## Rust plugin bindings
+## Plugin bindings
 
-Most chords are declared on a `PluginPackage` with `PluginKeyBinding::new(chord, command, scope)`.
+Most chords are declared with `kb` / `kc` in `user/*.odin` (see `user/keys.odin`).
 
-1. Find the plugin in the [catalog](/plugins/catalog)
-2. Edit the chord string in that module
-3. [Rebuild the user package](/user-packages/build)
+```odin
+kb("workspace.recompile", .Global, .Any, kc(F5, MOD_SHIFT))
+kb("calculator.evaluate", .Workspace, .Any, kc('c', MOD_CTRL), kc('c', MOD_CTRL))
+```
 
-Examples live on [Edit a plugin](/user-packages/edit-plugin#changing-keybindings).
+Rebuild the User Library after edits (`./build.ps1 build` or `workspace.compile`).
 
-## Oil keybindings (YAML)
+Inspect the live map with **`F7`** (`picker.open-keybindings`).
 
-Edit `user/config/oil.yaml` — no rebuild required.
+## Oil listing keys
 
-## Scope matters
+Oil uses an `Oil` keymap scope. Defaults and listing options also live under `[oil]` in `config/global.toml` (no rebuild for show_hidden / sort / trash).
 
-If a binding "does nothing", check `PluginKeymapScope` and optional Vim mode filters in [Plugin concepts](/user-packages/concepts#keybindings).
+## Vim leader
+
+Leader chords are declared in `user/vim.odin` as sequences starting with `kc(' ')` (Space). Edit those `kb` rows and rebuild.
 
 ## Related pages
 
 - [Edit a plugin](/user-packages/edit-plugin)
-- [Configuration](/configuration)
+- [Vim](/plugins/vim)
+- [Oil](/plugins/oil)

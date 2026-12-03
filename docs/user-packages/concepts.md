@@ -1,15 +1,15 @@
 ---
 title: Plugin Concepts
-description: PluginPackage, commands, actions, hooks, keybindings, and plugin buffers — the building blocks of Volt user plugins.
+description: sdk.Package, commands, actions, hooks, and keybindings — the building blocks of Volt user plugins.
 ---
 
 # Plugin Concepts
 
-Every Volt extension is expressed as a `PluginPackage` plus optional host callbacks (evaluators, autocomplete providers). Understanding these pieces answers most "how does a plugin work?" help queries.
+Every Volt extension is expressed as an `sdk.Package` (plus optional host-side behavior). Understanding these pieces answers most "how does a plugin work?" help queries.
 
 ## Packages
 
-A `PluginPackage` is the top-level unit of extension:
+An `sdk.Package` is the top-level unit of extension:
 
 | Field | Description |
 | --- | --- |
@@ -20,47 +20,47 @@ A `PluginPackage` is the top-level unit of extension:
 | `key_bindings` | Keyboard chords mapped to commands |
 | `hook_declarations` | Custom hooks the package introduces |
 | `hook_bindings` | Run a command when a hook fires |
-| `buffers` | Plugin-owned buffer types |
 
-```rust
-PluginPackage::new("my-plugin", true, "A short description.")
-    .with_commands(vec![/* PluginCommand */])
-    .with_key_bindings(vec![/* PluginKeyBinding */])
-    .with_hook_declarations(vec![/* PluginHookDeclaration */])
-    .with_hook_bindings(vec![/* PluginHookBinding */])
-    .with_buffers(vec![/* PluginBuffer */])
+```odin
+sdk.make_package(
+	"my-plugin",
+	"A short description.",
+	true,
+	commands[:],
+	key_bindings[:],
+	hook_declarations[:],
+	hook_bindings[:],
+)
 ```
 
-Packages are collected in `user/lib.rs` inside `packages()` (plus `lang::packages()` for languages).
+Packages are collected in `user/user.odin` inside `build_packages()` and exported through `volt_user_packages`.
 
 ## Commands
 
-A `PluginCommand` has a name, description, and a list of **actions**:
+An `sdk.Command` has a name, description, and a list of **actions**:
 
-```rust
-PluginCommand::new(
-    "my-plugin.greet",
-    "Logs a greeting message.",
-    vec![PluginAction::log_message("Hello from my-plugin!")],
-)
+```odin
+sdk.command("my-plugin.greet", "Logs a greeting message.", actions[:])
 ```
 
 Commands appear in the command palette (`F3` or `:`).
 
 ## Actions
 
-There are three `PluginAction` kinds today:
+`sdk.Action_Kind` values today:
 
-| Factory | What it does |
+| Kind | What it does |
 | --- | --- |
-| `PluginAction::log_message(msg)` | Writes a diagnostic through the host |
-| `PluginAction::open_buffer(name, kind, popup_title)` | Creates or surfaces a buffer |
-| `PluginAction::emit_hook(hook, detail)` | Fires a hook for other subscribers |
+| `.Log_Message` | Writes `target` as a diagnostic |
+| `.Open_Buffer` | Creates or surfaces the Buffer named `target` (`detail` = buffer kind) |
+| `.Emit_Hook` | Fires the hook named `target` with optional `detail` |
+| `.Editor_Action` | Runs the host editor action named `target` (snake_case) |
 
-```rust
-PluginAction::open_buffer("*calculator*", "calculator", None::<&str>);
-PluginAction::open_buffer("*terminal-popup*", "terminal", Some("Terminal"));
-PluginAction::emit_hook("lsp.server-start", Some("rust-analyzer"));
+```odin
+sdk.Action{kind = .Log_Message, target = "Hello from my-plugin!"}
+sdk.Action{kind = .Open_Buffer, target = "*calculator*", detail = "calculator"}
+sdk.Action{kind = .Emit_Hook, target = "lsp.server-start", detail = "rust-analyzer"}
+sdk.Action{kind = .Editor_Action, target = "move_left"}
 ```
 
 Richer behavior goes through hooks that the host (or other packages) already understand.
@@ -69,98 +69,29 @@ Richer behavior goes through hooks that the host (or other packages) already und
 
 Hooks are the event bus. Packages **declare** hooks and **bind** commands to them.
 
-```rust
-PluginHookDeclaration::new(
-    "lang.rust.attached",
-    "Runs after the Rust language package attaches to a buffer.",
-);
+```odin
+sdk.Hook_Declaration{name = "user.loaded", description = "The User Library finished loading"}
 
-PluginHookBinding::new(
-    "buffer.file-open",
-    "lang-rust.auto-attach",
-    "lang-rust.attach",
-    Some(".rs"),
-);
+sdk.Hook_Binding{
+	hook_name = "user.loaded",
+	subscriber = "user.hello-on-load",
+	command_name = "user.hello",
+}
 ```
-
-Common host-owned hooks:
-
-| Hook | Detail | Description |
-| --- | --- | --- |
-| `buffer.file-open` | basename / extension | File buffer opened |
-| `buffer.save` | — | Save active buffer |
-| `buffer.close` | — | Close active buffer |
-| `plugin.evaluate` | — | Evaluate a plugin buffer |
-| `plugin.switch-pane` | — | Switch panes in a split buffer |
-| `plugin.run-command` | language | Open a compilation buffer |
-| `plugin.rerun-command` | — | Re-run last compilation |
-| `ui.picker.open` | picker variant | Open a picker |
-| `workspace.save` | — | Save all modified buffers |
-| `workspace.format` | — | Format active buffer |
-
-Protocol constants also live in the SDK (`plugin_hooks`, `lsp_hooks`, `picker_hooks`, `dap_hooks`, …).
 
 ## Keybindings
 
-```rust
-PluginKeyBinding::new(
-    "F5",
-    "workspace.compile",
-    PluginKeymapScope::Global,
-)
+Bindings are raw chords via `kb` / `kc` in `user/keys.odin`:
+
+```odin
+kb("picker.commands", .Workspace, .Any, kc('p', MOD_CTRL))
+kb("calculator.evaluate", .Workspace, .Any, kc('c', MOD_CTRL), kc('c', MOD_CTRL))
 ```
 
-Chord strings use `Ctrl+`, `Alt+`, `Shift+`, and `Gui+` (legacy `C-` still works).
-
-Important scopes:
-
-| Scope | When active |
-| --- | --- |
-| `Global` | Always |
-| `Workspace` | Workspace pane focused |
-| `Popup` | Inside a popup |
-| `WorkspaceDock` | Workspace dock focused |
-| `AcpDock` | ACP dock focused |
-| `Autocomplete` | Autocomplete UI |
-| `Hover` | Hover UI |
-| `Dap` | DAP UI |
-| `Multicursor` | Multicursor mode |
-
-Bindings can also restrict Vim mode (`Normal`, `Insert`, `Visual`, or `Any`).
-
-## Plugin buffers
-
-Plugins declare custom buffer kinds. The host owns lifecycle; the plugin supplies initial content, optional sections, and an evaluate handler.
-
-Current API (prefer this over older two-string constructors):
-
-```rust
-PluginBufferSections::new(vec![
-    PluginBufferSection::new("Input")
-        .with_writable(true)
-        .with_initial_lines(initial_buffer_lines()),
-    PluginBufferSection::new("Output")
-        .with_min_lines(1)
-        .with_initial_lines(vec!["(press Ctrl+c Ctrl+c to evaluate)".to_owned()])
-        .with_update(PluginBufferSectionUpdate::Replace),
-])
-```
-
-See `user/calculator.rs` for a full evaluate cycle, and wire the handler in `UserLibraryImpl::run_plugin_buffer_evaluator` inside `user/lib.rs`.
-
-## In-process Volt API
-
-New host capabilities for packages go through the SDK function table:
-
-- `volt::buf` — buffer introspection
-- `volt::lsp` — language server requests
-- `volt::ui` — UI helpers such as opening locations
-- `volt::hook` — hook-related helpers
-
-Author against `editor-plugin-api`, not internal `crates/editor-*` paths.
+Scopes include `Global`, `Workspace`, `Popup`, `Oil`, `Snippet`, and others defined on `sdk.Keymap_Scope`. Vim modes are `Any`, `Normal`, `Insert`, `Visual`.
 
 ## Related pages
 
 - [Create a plugin](/user-packages/create-plugin)
-- [After scaffold checklist](/user-packages/after-scaffold)
 - [Edit a plugin](/user-packages/edit-plugin)
+- [Plugin catalog](/plugins/catalog)

@@ -12,7 +12,7 @@ The **multicursor** plugin adds multiple-cursor style selections: add the next o
 | | |
 | --- | --- |
 | Package name | `multicursor` |
-| Module | `user/multicursor.rs` |
+| Module | `user/multicursor.odin` |
 
 ## What it does
 
@@ -39,6 +39,13 @@ The **multicursor** plugin adds multiple-cursor style selections: add the next o
 ## Notes
 
 Actions flow through `editor.vim.edit` hooks with multicursor details.
+In the Odin rewrite (the repo root), Multicursor Mode edits every linked match (`libs/editor/multicursor.odin`, bindings in `user/multicursor.odin`):
+
+- **Add cursors.** `g n` adds a cursor at the next match of the word under the cursor, `g N` at every remaining match (Normal and Visual). While active, `n` / `p` add the next / previous match.
+- **Mirrored edits.** An edit inside the primary match is replayed at every other match — typing, `Backspace`, `x`, `ciw`, `a…` all mirror — as one undo step.
+- **Leaving.** `Escape` from Insert returns to Normal and keeps the cursors; `Escape` in Normal clears them (`multicursor.clear`).
+- Secondary cursors draw as outlined cells.
+
 ## Related pages
 
 - [Builtin plugin catalog](/plugins/catalog)
