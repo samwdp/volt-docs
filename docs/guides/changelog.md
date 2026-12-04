@@ -13,6 +13,7 @@ Filter-friendly log of user-facing editor changes mirrored into these docs. Issu
 
 | Type | Summary |
 | --- | --- |
+| feat | `cursor/create_plan` auto-accepts into the Plan pane (Accept/Reject picker later); `cursor/update_todos` (and `_cursor/` / `ext_method` / `ext_notification` wrappers) merge or replace Plan pane todos live and reply nested `accepted` + todos on the request form — [ACP](/plugins/acp) |
 | feat | ACP Plan pane status markers use nerd-font checkbox icons instead of ASCII `[ ]` / `[~]` / `[x]`; `in_progress` animates with the same live ACP spinner as tool calls — [ACP](/plugins/acp) |
 
 ## 2026-12-03
