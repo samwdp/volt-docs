@@ -9,6 +9,12 @@ description: Recent Volt editor changes relevant to docs, plugins, and in-editor
 
 Filter-friendly log of user-facing editor changes mirrored into these docs. Issue links use GitHub: `#N` → `https://github.com/samwdp/volt/issues/N`.
 
+## 2026-12-04
+
+| Type | Summary |
+| --- | --- |
+| feat | ACP Plan pane status markers use nerd-font checkbox icons instead of ASCII `[ ]` / `[~]` / `[x]`; `in_progress` animates with the same live ACP spinner as tool calls — [ACP](/plugins/acp) |
+
 ## 2026-12-03
 
 | Type | Summary |

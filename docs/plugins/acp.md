@@ -131,7 +131,7 @@ The transcript shows:
 | Your prompt / agent reply | `## You` / `## Agent` headings |
 | Agent thoughts | `> ` lines |
 | Tool calls | `• title [status]` |
-| Plan entries | `Plan:` with `[ ]` pending, `[~]` in progress, `[x]` done |
+| Plan entries | Plan pane: nerd-font checkbox icons (pending blank outline, completed marked, cancelled circle-slash); `in_progress` uses the same live ACP spinner as tool calls. Buffer transcript still shows `Plan:` with ASCII `[ ]` / `[~]` / `[x]` |
 | Notices (permission outcomes and similar) | text in `[brackets]` |
 
 ### Permissions and files
