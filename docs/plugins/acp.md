@@ -40,7 +40,7 @@ When an ACP client is connected and an ACP buffer is focused, the modeline shows
 | `acp.pick-session` | Opens the ACP session picker for the active client. |
 | `acp.new-session` | Creates a new ACP session for the active client in a new buffer. |
 | `acp.pick-mode` | Opens the ACP mode picker for the active session. |
-| `acp.pick-model` | Opens the ACP model picker for the active session. |
+| `acp.pick-model` | Opens the ACP model picker for the active session (see [Models](#models)). |
 | `acp.cycle-mode` | Cycles to the next ACP session mode. |
 | `acp.switch-pane` | Switches focus between the ACP plan and output panes. |
 | `acp.complete-slash` | Opens ACP slash command completion. |
@@ -71,6 +71,10 @@ When an ACP client is connected and an ACP buffer is focused, the modeline shows
 | `]` | `acp.subagent.next` | Workspace (Normal) on ACP buffer |
 | `[` | `acp.subagent.previous` | Workspace (Normal) on ACP buffer |
 | `za` | `acp.subagent.toggle-fold` | Workspace (Normal) on ACP buffer |
+
+## Models
+
+`acp.pick-model` (`Ctrl+m`) lists models the active session advertises. Modern agents (Claude ACP) put the list in ACP `configOptions` as a `select` with category or id `model`; Volt fills the picker from that and switches with `session/set_config_option`. Legacy agents still use `models.availableModels` and `session/set_model`. Session updates that replace `configOptions` refresh the picker the same way.
 
 ## Session capabilities
 
