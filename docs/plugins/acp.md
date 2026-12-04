@@ -30,6 +30,10 @@ The **acp** plugin integrates **Agent Client Protocol** clients into Volt. It ma
 
 When an agent creates an ACP Subagent, Volt keeps that work in the parent ACP buffer and one ACP Dock row. Each ACP Subagent uses its own session id on the same connection. Those ids render as collapsible regions in the parent buffer. v1 supports render, region navigation and fold, permission attribution, load and replay into the parent, and cancel. There is no separate prompt surface for an ACP Subagent. Cancel applies to the current ACP Subagent only when that association advertises cancel. Otherwise `acp.cancel` cancels the root session.
 
+Fold headers use nerd-font chevrons from `acp_client.subagent_fold_glyph` (closed `COD_CHEVRON_RIGHT`, open `COD_CHEVRON_DOWN`), not ASCII `[+]` / `[-]`. Output places each region at the transcript item index when it was announced (`at_item`), so a finished child stays interleaved with later root messages instead of always sinking to the bottom.
+
+Child traffic stays inside the fold body: Claude ACP `session_message` / `session_message_chunk` (and child `agent_message_chunk`) append there; child `tool_call` / `tool_call_update` stay in the fold, not the parent item stream. Child `state_update` and mirrored `subagent_update.state` patches expand the fold while `running` / `requires_action` and collapse it on `idle` without driving the root session Ready/Working state.
+
 When an ACP client is connected and an ACP buffer is focused, the modeline shows the sticky current ACP Subagent title as `sub:{title}`. If that buffer has ACP Subagents in Running or RequiresAction, it also shows `×{count}` in the muted modeline token.
 
 ## Commands
@@ -112,18 +116,26 @@ implements ACP in `clients/acp_client/acp_client.odin` and `libs/editor/acp.odin
 
 ### Agent catalog (`config/global.toml`)
 
-`acp.pick-client` lists agents from `[[acp.clients]]` in `config/global.toml`. Each table needs `id` and `command` (or `program`); optional `label`, string `args`, and `logo` (path under `assets/`). The shipped `config/global.toml` mirrors the built-in defaults so you can edit and save without rebuilding. Omit every `[[acp.clients]]` table or leave the parsed list empty and Volt keeps the built-in catalog in `libs/editor/acp.odin`. Changes follow the same ~500 ms `global.toml` watch as other settings ([Configuration — Config file](/configuration#config-file)).
+`acp.pick-client` lists agents from `[[acp.clients]]` in `config/global.toml`. Each table needs `id` and `command` (or `program`); optional `label`, string `args`, `logo` (path under `assets/`), and `protocol_version` (`"auto"`, `1`, or `2`; omit = `auto`). The shipped `config/global.toml` mirrors the built-in defaults so you can edit and save without rebuilding. Omit every `[[acp.clients]]` table or leave the parsed list empty and Volt keeps the built-in catalog in `libs/editor/acp.odin`. Changes follow the same ~500 ms `global.toml` watch as other settings ([Configuration — Config file](/configuration#config-file)).
 
 Shipped defaults:
 
 | `id` | Label | Launch |
 | --- | --- | --- |
-| `agent` | Cursor Agent (ACP) | `agent acp --yolo` |
+| `grok` | Grok (ACP) | `grok agent stdio` |
 | `claude` | Claude (ACP) | `npx -y @agentclientprotocol/claude-agent-acp` (official adapter; Claude Code has no native `claude acp`) |
 | `codex` | Codex (ACP) | `codex-acp` |
 | `copilot` | GitHub Copilot (ACP) | `copilot --acp --stdio --yolo` |
 | `opencode` | OpenCode (ACP) | `opencode acp` |
 | `pi` | Pi (ACP) | `npx -y pi-acp` |
+
+### ACP wire protocol (v1 and v2)
+
+Volt negotiates **ACP protocolVersion** per connection from each catalog row's `protocol_version` preference, not from agent id. **`auto`** (default) tries initialize with protocolVersion **2** and reconnects with **1** when v2 initialize fails. Pin **`1`** or **`2`** to force that version on connect.
+
+On a negotiated v2 session, Volt uses v2 methods where they differ (for example `session/resume` with replay instead of v1 `session/load`, v2 `set_config_option` typing, `state_update` for Ready/Working after prompts, and `plan_update` for the Plan pane). v1 sessions keep the earlier wire shapes (`plan`, load/replay behavior, prompt results driving Ready/Working). Which version a given third-party agent actually speaks depends on that agent; check its docs or pin `protocol_version` if negotiation misbehaves.
+
+> **Preview** — Dual v1/v2 support is new. Prefer `auto` unless you are debugging a specific agent; report mismatches on [GitHub Issues](https://github.com/samwdp/volt/issues).
 
 ### Transcript and input
 

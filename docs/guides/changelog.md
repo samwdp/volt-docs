@@ -13,6 +13,10 @@ Filter-friendly log of user-facing editor changes mirrored into these docs. Issu
 
 | Type | Summary |
 | --- | --- |
+| feat | ACP Subagent fold markers use nerd-font chevrons (`COD_CHEVRON_RIGHT` / `COD_CHEVRON_DOWN` via `acp_client.subagent_fold_glyph`); Claude `session_message` / `session_message_chunk` fill the fold body; child `tool_call` stays in-fold; child idle/running state collapses or expands the region; Output interleaves regions at announce (`at_item`) — [ACP](/plugins/acp) |
+| feat | shipped ACP catalog replaces Cursor Agent (`agent`) with **Grok (ACP)** (`id` `grok`, `grok agent stdio`, logo `assets/acp/grok.svg`) in `config/global.toml` and built-in `DEFAULT_ACP_CLIENTS` — [ACP](/plugins/acp), [Configuration](/configuration#config-file) |
+| feat | optional `[[acp.clients]].protocol_version` = `"auto"` \| `1` \| `2` (omit = auto: prefer protocolVersion 2 on initialize, reconnect with 1 on failure); pin 1 or 2 per row — [ACP](/plugins/acp), [Configuration](/configuration#config-file) |
+| feat | Volt ACP client negotiates v1 and v2 per connection (`session/load` vs `session/resume` + replay, v2 `state_update` / `plan_update` for Ready/Working and Plan pane); preview — [ACP](/plugins/acp) |
 | feat | `acp.pick-model` fills from ACP `configOptions` (`select` with category/id `model`, as Claude ACP exposes) and switches via `session/set_config_option`; legacy `models.availableModels` + `session/set_model` still work — [ACP](/plugins/acp) |
 | feat | ACP agent catalog adds Claude (`id` `claude`, label `Claude (ACP)`): `npx -y @agentclientprotocol/claude-agent-acp`, logo `assets/acp/claude.svg`; mirrored in `config/global.toml` and built-in `DEFAULT_ACP_CLIENTS` — [ACP](/plugins/acp), [Configuration](/configuration#config-file) |
 | feat | `cursor/create_plan` auto-accepts into the Plan pane (Accept/Reject picker later); `cursor/update_todos` (and `_cursor/` / `ext_method` / `ext_notification` wrappers) merge or replace Plan pane todos live and reply nested `accepted` + todos on the request form — [ACP](/plugins/acp) |

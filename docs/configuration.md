@@ -56,11 +56,12 @@ sort = "name"
 trash = true
 
 [[acp.clients]]
-id = "agent"
-label = "Cursor Agent(ACP)"
-command = "agent"
-args = ["acp", "--yolo"]
-logo = "acp/agent.svg"
+id = "grok"
+label = "Grok (ACP)"
+command = "grok"
+args = ["agent", "stdio"]
+logo = "acp/grok.svg"
+# protocol_version = "auto"  # optional: "auto" | 1 | 2 (omit = auto)
 
 [langs.python]
 indent = 4
@@ -75,7 +76,7 @@ format_on_save = true
 - **`[terminal]`** — `program`, `args` for ConPTY shells
 - **`[workspace]`** — `roots`, `depth` for project discovery (defaults: `P:\`, `W:\`, home, depth 4). `VOLT_PROJECT_ROOTS` (`;`-separated) overrides `roots` for tests
 - **`[oil]`** — `show_hidden`, `sort` (`"name"` / `"name-desc"` / `"recent"`), `trash`
-- **`[[acp.clients]]`** — ACP catalog rows (`id`, `label`, `command`/`program`, `args`, `logo` under `assets/`). Empty/omitted → built-in defaults (`agent`, `claude`, `codex`, `copilot`, `opencode`, `pi`)
+- **`[[acp.clients]]`** — ACP catalog rows (`id`, `label`, `command`/`program`, `args`, `logo` under `assets/`, optional `protocol_version` = `"auto"` \| `1` \| `2` with omit = auto). Empty/omitted → built-in defaults (`grok`, `claude`, `codex`, `copilot`, `opencode`, `pi`)
 - **`[langs.<id>]`** — `indent`, `use_tabs`, `format_on_save`
 
 ### Hot reload
