@@ -84,7 +84,7 @@ System messages in the ACP transcript use the default text color.
 
 ## Cursor CLI methods
 
-Volt's ACP client handles [Cursor CLI ACP](https://cursor.com/docs/cli/acp) extension methods on the connection. Standard ACP `subagent_update` still creates ACP Subagents. These `cursor/` methods are extra. Shipped client entries in `config/acp.yaml` stay the same, and no new `acp.*` commands are added.
+Volt's ACP client handles [Cursor CLI ACP](https://cursor.com/docs/cli/acp) extension methods on the connection. Standard ACP `subagent_update` still creates ACP Subagents. These `cursor/` methods are extra. Shipped `[[acp.clients]]` rows in `config/global.toml` stay the same, and no new `acp.*` commands are added.
 
 `cursor/ask_question` blocks until the picker finishes. Volt opens one picker per question. The picker title is the request title plus the question prompt. Rows are the options plus **Skip**. Enter sends one selected option id. After the last question, Volt replies outcome `answered`. **Skip** replies outcome `skipped` and stops the remaining questions. Escape replies outcome `cancelled` so the agent unblocks. When `allowMultiple` is true, the picker detail notes that, and the picker still sends one option id.
 
@@ -100,7 +100,7 @@ Cursor documents `cursor/update_todos`, `cursor/task`, and `cursor/generate_imag
 
 ## Notes
 
-Client list comes from `config/acp.yaml` (via `config.yaml`). Buffer kind is `acp`. Only root sessions appear in the ACP Dock. ACP Subagent session ids stay in the parent buffer. Many ACP Subagent session ids can map to one parent ACP buffer.
+Client list comes from `[[acp.clients]]` in `config/global.toml` (mirrored by built-in `DEFAULT_ACP_CLIENTS` in `libs/editor/acp.odin`). Buffer kind is `acp`. Only root sessions appear in the ACP Dock. ACP Subagent session ids stay in the parent buffer. Many ACP Subagent session ids can map to one parent ACP buffer.
 
 Volt uses a fork of ACP schema 0.11.4 that adds `subagent_update`, session messages, and `clientCapabilities.subagents`. The connection SDK stays on 0.10.
 
@@ -109,6 +109,17 @@ implements ACP in `clients/acp_client/acp_client.odin` and `libs/editor/acp.odin
 ### Agent catalog (`config/global.toml`)
 
 `acp.pick-client` lists agents from `[[acp.clients]]` in `config/global.toml`. Each table needs `id` and `command` (or `program`); optional `label`, string `args`, and `logo` (path under `assets/`). The shipped `config/global.toml` mirrors the built-in defaults so you can edit and save without rebuilding. Omit every `[[acp.clients]]` table or leave the parsed list empty and Volt keeps the built-in catalog in `libs/editor/acp.odin`. Changes follow the same ~500 ms `global.toml` watch as other settings ([Configuration — Config file](/configuration#config-file)).
+
+Shipped defaults:
+
+| `id` | Label | Launch |
+| --- | --- | --- |
+| `agent` | Cursor Agent (ACP) | `agent acp --yolo` |
+| `claude` | Claude (ACP) | `npx -y @agentclientprotocol/claude-agent-acp` (official adapter; Claude Code has no native `claude acp`) |
+| `codex` | Codex (ACP) | `codex-acp` |
+| `copilot` | GitHub Copilot (ACP) | `copilot --acp --stdio --yolo` |
+| `opencode` | OpenCode (ACP) | `opencode acp` |
+| `pi` | Pi (ACP) | `npx -y pi-acp` |
 
 ### Transcript and input
 
