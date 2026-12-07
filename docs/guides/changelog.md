@@ -21,6 +21,7 @@ Filter-friendly log of user-facing editor changes mirrored into these docs. Issu
 | feat | ACP agent catalog adds Claude (`id` `claude`, label `Claude (ACP)`): `npx -y @agentclientprotocol/claude-agent-acp`, logo `assets/acp/claude.svg`; mirrored in `config/global.toml` and built-in `DEFAULT_ACP_CLIENTS` — [ACP](/plugins/acp), [Configuration](/configuration#config-file) |
 | feat | `cursor/create_plan` auto-accepts into the Plan pane (Accept/Reject picker later); `cursor/update_todos` (and `_cursor/` / `ext_method` / `ext_notification` wrappers) merge or replace Plan pane todos live and reply nested `accepted` + todos on the request form — [ACP](/plugins/acp) |
 | feat | ACP Plan pane status markers use nerd-font checkbox icons instead of ASCII `[ ]` / `[~]` / `[x]`; `in_progress` animates with the same live ACP spinner as tool calls — [ACP](/plugins/acp) |
+| feat | Multicursor Mode is a visible minor mode: statusline chip **MULTICURSOR** while linked cursors exist (including during Insert edits); match wash on every linked range; `g n` / `g N` enter from the word under the cursor (EOL / past last word char like Vim `*`); `Escape` in Normal clears, `Escape` from Insert keeps — [Multicursor](/plugins/multicursor) |
 
 ## 2026-12-03
 
