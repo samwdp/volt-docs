@@ -26,7 +26,7 @@ Use `workspace.compile` staging under `volt-user-hot/` beside the exe instead of
 
 ## ABI version mismatch
 
-The host hard-errors when `volt_user_abi_version` disagrees with the running editor. Rebuild the User Library against the matching `user/sdk`.
+The host hard-errors when `volt_user_abi_version` disagrees with the running editor. Rebuild the User Library against the matching `user/sdk`. The current `sdk.ABI_VERSION` is `4` (Native actions, `Host_Api`, `Plugin_Buffer` scope, completion sources); libraries built for ABI 3 must be rebuilt.
 
 ## Config / theme edits do nothing
 

@@ -1,13 +1,13 @@
 ---
 title: Autocomplete Plugin
-description: Provider-backed autocomplete with async suggestions from LSP, snippets, buffer tokens, calculator, and more.
+description: Provider-backed autocomplete with async suggestions from LSP, snippets, buffer tokens, plugin completion sources, and more.
 ---
 
 # Autocomplete Plugin
 
 **Help query:** "What does the autocomplete plugin do?" / "How do I use autocomplete in Volt?"
 
-The **autocomplete** plugin drives insert-mode completion. Providers in the `source` or-group (LSP, calculator, buffer words, DB query buffers, …) compete; higher-priority providers suppress lower ones when they return results. The **snippets** provider has no or-group, so its items always merge after LSP.
+The **autocomplete** plugin drives insert-mode completion. Providers in the `source` or-group (LSP or a package `Completion_Source` such as the calculator, buffer words, …) compete; higher-priority providers suppress lower ones when they return results. The **snippets** provider has no or-group, so its items always merge after LSP.
 
 | | |
 | --- | --- |

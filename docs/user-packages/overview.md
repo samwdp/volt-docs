@@ -28,6 +28,7 @@ volt (binary)
 - **Host** (`libs/host`) activates `auto_load` packages into commands, keybindings, and hooks.
 - **SDK** (`user/sdk`) is the only stable ABI boundary. Builtin plugins author against the SDK, not internal engine packages.
 - The User Library exports `volt_user_abi_version`, `volt_user_packages`, and `volt_user_chrome` (plus optional language / theme / snippet exports).
+- Plugins can be **self-contained**: `.Native` command handlers call back into the editor through the SDK `Host_Api`, so all plugin logic compiles into the User Library. The [calculator](/plugins/calculator) is the reference example — the host has no calculator code.
 
 ## User Source Tree (release installs)
 

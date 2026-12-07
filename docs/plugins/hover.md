@@ -1,13 +1,13 @@
 ---
 title: Hover Plugin
-description: Cursor-anchored hover overlay with ordered providers (LSP, diagnostics, calculator, …).
+description: Cursor-anchored hover overlay with ordered providers (LSP, diagnostics, plugin completion sources, …).
 ---
 
 # Hover Plugin
 
 **Help query:** "What does the hover plugin do?" / "How do I use hover in Volt?"
 
-The **hover** plugin shows a cursor-anchored hover overlay. Providers are ordered (LSP, signature help, diagnostics, calculator, …). You can toggle/focus the overlay and move between hover entries.
+The **hover** plugin shows a cursor-anchored hover overlay. Providers are ordered (LSP, signature help, diagnostics, plugin completion sources such as the calculator, …). You can toggle/focus the overlay and move between hover entries.
 
 | | |
 | --- | --- |
@@ -18,7 +18,7 @@ The **hover** plugin shows a cursor-anchored hover overlay. Providers are ordere
 
 - Toggle and focus the hover overlay
 - Cycle hover provider results
-- Surface LSP / diagnostics / calculator hover content
+- Surface LSP / diagnostics / plugin completion-source (e.g. calculator) hover content
 
 ## Commands
 

@@ -9,6 +9,14 @@ description: Recent Volt editor changes relevant to docs, plugins, and in-editor
 
 Filter-friendly log of user-facing editor changes mirrored into these docs. Issue links use GitHub: `#N` → `https://github.com/samwdp/volt/issues/N`.
 
+## 2026-12-07
+
+| Type | Summary |
+| --- | --- |
+| feat | Plugin SDK ABI 4 (rebuild older User Libraries): `.Native` actions run User Library handlers against a `Host_Api` (log, focused buffer, read/write/focus buffers, buffer panel); `Plugin_Buffer` keymap scope for bindings active only in a package's own buffers; `Completion_Source` / `Completion_Item` for package autocomplete + hover — [Plugin concepts](/user-packages/concepts#native-actions-and-the-host-api), [Autocomplete providers](/user-packages/autocomplete) |
+| refactor | Calculator is a fully self-contained User Library plugin (`user/calculator.odin` + `user/calculator/`); host has no calculator code; Input `*calculator*` / Output `*calculator output*` are owned Scratch Buffers, results also show in a panel under the Input; `Ctrl+c Ctrl+c` / `Ctrl+Tab` use `Plugin_Buffer` scope — [Calculator](/plugins/calculator) |
+| fix | ACP `Ctrl+Tab` is a plain Workspace binding to `acp.section.next` — [ACP](/plugins/acp) |
+
 ## 2026-12-04
 
 | Type | Summary |

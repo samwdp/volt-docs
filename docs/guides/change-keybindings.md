@@ -13,8 +13,10 @@ Most chords are declared with `kb` / `kc` in `user/*.odin` (see `user/keys.odin`
 
 ```odin
 kb("workspace.recompile", .Global, .Any, kc(F5, MOD_SHIFT))
-kb("calculator.evaluate", .Workspace, .Any, kc('c', MOD_CTRL), kc('c', MOD_CTRL))
+kb("calculator.evaluate", .Plugin_Buffer, .Any, kc('c', MOD_CTRL), kc('c', MOD_CTRL))
 ```
+
+The `.Plugin_Buffer` scope limits a binding to buffers owned by the declaring package (here the calculator's `*calculator*` / `*calculator output*`). It beats Workspace bindings there and falls through everywhere else.
 
 Rebuild the User Library after edits (`./build.ps1 build` or `workspace.compile`).
 

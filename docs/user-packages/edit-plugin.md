@@ -19,7 +19,7 @@ Use the [plugin catalog](/plugins/catalog) to map package name → module. Examp
 | Compile / debug / DAP | `user/compile.odin` |
 | Oil browser | prefer `[oil]` in `config/global.toml`, else `user/oil.odin` |
 | Terminal shell | prefer `[terminal]` in `config/global.toml` |
-| Calculator buffer | `user/calculator.odin` |
+| Calculator commands / keys / completions | `user/calculator.odin` (evaluator in `user/calculator/`) |
 | LSP lifecycle | `user/lsp.odin` |
 | Statusline / chrome | `user/chrome.odin` |
 | Theme tokens export | `user/theme.odin` + `themes/*.toml` |

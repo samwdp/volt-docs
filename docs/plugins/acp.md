@@ -46,7 +46,8 @@ When an ACP client is connected and an ACP buffer is focused, the modeline shows
 | `acp.pick-mode` | Opens the ACP mode picker for the active session. |
 | `acp.pick-model` | Opens the ACP model picker for the active session (see [Models](#models)). |
 | `acp.cycle-mode` | Cycles to the next ACP session mode. |
-| `acp.switch-pane` | Switches focus between the ACP plan and output panes. |
+| `acp.section.next` | Focuses the next ACP buffer section: Plan, Output, Input (`Ctrl+n`; `Ctrl+Tab` also cycles). |
+| `acp.section.previous` | Focuses the previous ACP buffer section. |
 | `acp.complete-slash` | Opens ACP slash command completion. |
 | `acp.focus-input` | Focuses the ACP input section and enters insert mode. |
 | `acp.disconnect` | Disconnects the active ACP client. |
@@ -66,7 +67,7 @@ When an ACP client is connected and an ACP buffer is focused, the modeline shows
 | Chord | Command | Scope |
 | --- | --- | --- |
 | `Shift+Tab` | `acp.cycle-mode` | Global (Insert) |
-| `Ctrl+Tab` | `acp.switch-pane` | Workspace |
+| `Ctrl+Tab` | `acp.section.next` | Workspace |
 | `Ctrl+m` | `acp.pick-model` | Workspace (Normal) |
 | `Ctrl+s` | `acp.pick-session` | Workspace (Normal) |
 | `Ctrl+x` | `acp.cancel` | Workspace |

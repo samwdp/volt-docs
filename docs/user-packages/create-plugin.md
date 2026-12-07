@@ -93,9 +93,17 @@ Each `Command_Spec` becomes one `sdk.Action` with `kind = .Editor_Action`.
 
 Use `sdk.Action` with `kind = .Emit_Hook`. Host subscribers implement the behavior.
 
-### Buffer + evaluator
+### Self-contained plugin (Native actions)
 
-For split-pane plugin buffers, copy the structure of `user/calculator.odin` (commands `calculator.open` / `calculator.evaluate` / `calculator.switch-pane`).
+When a plugin needs its own logic — not just host editor actions or hooks — keep all of it in the User Library. Copy the structure of `user/calculator.odin`, the reference self-contained plugin:
+
+- **Commands** are `.Native` actions: `{kind = .Native, handler = my_proc}` where `my_proc :: proc "c" (api: ^sdk.Host_Api)` sets `context = runtime.default_context()` and `defer free_all(context.temp_allocator)`.
+- **Buffers** are owned Scratch Buffers created by `api.set_buffer_text` (calculator: `*calculator*` and `*calculator output*`). `api.set_buffer_panel` draws a titled panel under an owned buffer.
+- **Keys** that should only work in those buffers use the `.Plugin_Buffer` scope, e.g. `kb("calculator.evaluate", .Plugin_Buffer, .Any, kc('c', MOD_CTRL), kc('c', MOD_CTRL))`.
+- **Completions** come from a `sdk.Completion_Source` passed as `sdk.make_package(..., completion_sources = sources[:])`.
+- **Larger logic** lives in a subpackage under `user/` (calculator: `user/calculator/` with its unit test).
+
+See [Plugin concepts](/user-packages/concepts#native-actions-and-the-host-api) for the `Host_Api` table.
 
 ### Language registrations
 
