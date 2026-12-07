@@ -228,7 +228,7 @@ Holding `Backspace`, the arrow keys, or `Ctrl` chords (such as `Ctrl+d`) auto-re
 | --- | --- | --- |
 | `F2` | `pane.split-horizontal` | Any |
 | `F7` | `picker.open-keybindings` (every key binding; see [Picker](/plugins/picker)) | Any |
-| `Tab` | `pane.focus-next` | Normal |
+| `Tab` | `pane.focus-next` (next table cell inside a Markdown table — [Markdown Pretty](/plugins/markdown-pretty#table-editing)) | Normal |
 | `Ctrl+Q` | `editor.quit` (warns when Buffers are unsaved; press again to quit) | Any |
 | `space b d` / `space d b` | `buffer.close` | Normal |
 | `space t b` | `debug.toggle-breakpoint` | Normal |

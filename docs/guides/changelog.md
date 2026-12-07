@@ -16,6 +16,7 @@ Filter-friendly log of user-facing editor changes mirrored into these docs. Issu
 | feat | Plugin SDK ABI 4 (rebuild older User Libraries): `.Native` actions run User Library handlers against a `Host_Api` (log, focused buffer, read/write/focus buffers, buffer panel); `Plugin_Buffer` keymap scope for bindings active only in a package's own buffers; `Completion_Source` / `Completion_Item` for package autocomplete + hover — [Plugin concepts](/user-packages/concepts#native-actions-and-the-host-api), [Autocomplete providers](/user-packages/autocomplete) |
 | refactor | Calculator is a fully self-contained User Library plugin (`user/calculator.odin` + `user/calculator/`); host has no calculator code; Input `*calculator*` / Output `*calculator output*` are owned Scratch Buffers, results also show in a panel under the Input; `Ctrl+c Ctrl+c` / `Ctrl+Tab` use `Plugin_Buffer` scope — [Calculator](/plugins/calculator) |
 | fix | ACP `Ctrl+Tab` is a plain Workspace binding to `acp.section.next` — [ACP](/plugins/acp) |
+| feat | Markdown table editing with Pretty on: the table under the cursor re-aligns as you type (alignment markers kept, columns at least 3 wide); Insert `Enter` adds a row, Insert `Tab` moves to the next cell or adds a column; Normal `Tab` jumps to the next body cell (else `pane.focus-next`); off in Multicursor Mode — [Markdown Pretty](/plugins/markdown-pretty#table-editing) |
 
 ## 2026-12-04
 
