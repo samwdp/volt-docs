@@ -164,7 +164,7 @@ The transcript shows:
 
 ### Permissions and files
 
-- A permission request from the agent opens a picker titled **agent asks permission**. Choose an option to answer; closing the picker without a choice denies the request.
+- A permission request from the agent opens a picker titled **agent asks permission**. Option rows are choice names only (for example Allow, Yes proceed, No…); the tool title or bash command shows in the picker preview split, not concatenated into every row. Choose an option to answer; closing the picker without a choice denies the request.
 - The agent can read files; for a file open in a buffer it sees the buffer text, including unsaved edits.
 - The agent can write files; an open buffer for that file reloads with the new contents.
 
