@@ -9,6 +9,12 @@ description: Recent Volt editor changes relevant to docs, plugins, and in-editor
 
 Filter-friendly log of user-facing editor changes mirrored into these docs. Issue links use GitHub: `#N` → `https://github.com/samwdp/volt/issues/N`.
 
+## 2026-12-11
+
+| Type | Summary |
+| --- | --- |
+| feat | Browser plugin adds a right-side **Browser Dock** (`browser.dock`, `browser.dock.focus`/`leave`/`next`/`previous`/`open`/`close`, `Browser_Dock` scope `j`/`k`/`Enter`/`Ctrl+d`/`Esc`/`Ctrl+h`) listing open Browser Buffers and bookmarks, an **inline URL input** at the top of Browser Buffers (`i`/`I` in Normal mode, `browser.focus-input`, or click header; `Enter`/`Ctrl+Enter` navigates, `Esc` cancels, `Ctrl+u`/`Ctrl+w` clears), and automatic **Windows WebView2 browser extensions** from `<state dir>\webview2\extensions\` — [Browser](/plugins/browser) |
+
 ## 2026-12-07
 
 | Type | Summary |

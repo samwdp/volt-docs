@@ -1,13 +1,13 @@
 ---
 title: Browser Plugin
-description: Embedded browser buffers with tabs, bookmarks, dock navigation, and popup browsing inside Volt; WebView2 Browser Buffers.
+description: Embedded WebView2 Browser Buffers with an inline URL input, right-side Browser Dock, bookmarks, and Windows WebView2 extensions.
 ---
 
 # Browser Plugin
 
-**Help query:** "What does the browser plugin do?" / "How do I use browser bookmarks?" / "How do I open the browser dock?" / "How do I type into a web page in Volt?"
+**Help query:** "What does the browser plugin do?" / "How do I use browser bookmarks?" / "How do I open the browser dock?" / "How do I install browser extensions in Volt?"
 
-The **browser** plugin opens an embedded browser buffer (`*browser*`) for in-editor browsing. It supports split and popup opens, multiple tabs, named bookmarks stored in the Volt data folder, and a browser dock for switching buffers and tabs.
+The **browser** plugin shows a live web page in each **Browser Buffer** (`*browser: <url>*`, Buffer kind `Browser`). Code: `user/browser.odin` (commands and keybindings), `libs/editor/browser.odin` (page state, inline URL input, dock, bookmarks), `libs/app/browser.odin` and `libs/webview/` (the WebView2 host). Why WebView2 is driven over COM: ADR 0014 (`docs/adr/0014-webview2-over-com.md`).
 
 | | |
 | --- | --- |
@@ -16,77 +16,93 @@ The **browser** plugin opens an embedded browser buffer (`*browser*`) for in-edi
 
 ## What it does
 
-- Open an embedded browser buffer in a split, or in a popup
-- Add tabs and switch among them via a tab picker
-- Save and open named bookmarks
-- Toggle a browser dock and move/close dock entries
-- Open a URL from the current buffer, or browse the active file
-- Focus the URL input and submit navigation (Enter / Ctrl+Enter); DevTools via F12 / Ctrl+Shift+I
+- Open live WebView2 pages in **Browser Buffers** (`*browser: <url>*`) that follow Pane layout and splits, hide in other Workspaces or under the picker/Popups, and close cleanly with the Buffer.
+- Edit and navigate URLs directly in the **inline URL input** box at the top of each Browser Buffer.
+- Browse open Browser Buffers and saved/built-in bookmarks from the right-side **Browser Dock**.
+- Open a URL from the current buffer (`browser.url`) or open the focused File Buffer as a `file:///` URL (`browser.open-buffer`).
+- Automatically load unpacked **WebView2 browser extensions** on Windows from `<state dir>\webview2\extensions\`.
 
 ## Commands
 
 | Command | Description |
 | --- | --- |
-| `browser.open` | Always opens a new browser buffer in a split pane alongside the active buffer. |
-| `browser.add-tab` | Creates a new tab in the browser buffer currently in view. |
-| `browser.bookmarks` | Opens a picker of saved bookmarks. Uses add-tab when a browser is in view, otherwise open. |
-| `browser.bookmark-add` | Saves the current browser page URL as a named bookmark in the Volt data folder. |
-| `browser.bookmark-rename` | Renames the selected bookmark in the bookmarks picker (`Ctrl+r`). |
-| `browser.tabs` | Opens a picker of tabs in the active browser buffer. |
-| `browser.dock` | Toggles the browser dock listing open browser buffers and tabs. |
-| `browser.dock.previous` | Moves to the previous entry in the browser dock. |
-| `browser.dock.next` | Moves to the next entry in the browser dock. |
-| `browser.dock.close` | Closes the selected browser dock buffer or tab. |
-| `browser.open-popup` | Opens the browser buffer in the popup window. |
-| `browser.url` | Detects a URL in the current buffer and opens it in a split browser buffer. |
-| `browser.open-buffer` | Opens the active file in a split browser buffer. |
-| `browser.focus-input` | Focuses the browser input section and enters insert mode. |
-| `browser.navigate` | Navigates the browser using the current URL prompt text. |
+| `browser.open` | Bookmark picker that doubles as a URL prompt. Pick a bookmark, or type a host or URL (bare hosts get `https://`, `localhost` / `127.0.0.1` get `http://`). Opens a new Browser Buffer. |
+| `browser.navigate` | Same prompt; points the focused Browser Buffer at the choice instead of opening a new one. |
+| `browser.back` | Go back in the focused Browser Buffer's history. |
+| `browser.forward` | Go forward in the focused Browser Buffer's history. |
+| `browser.reload` | Reload the focused Browser Buffer's page. |
+| `browser.focus` | Give the focused Browser Buffer's page the keyboard (`Esc` returns to the editor). |
+| `browser.focus-input` | Focus the inline URL input section at the top of the focused Browser Buffer. |
+| `browser.bookmark-add` | Bookmark the focused Browser Buffer's page under its title (its URL when it has no title). |
+| `browser.url` | Open the first `http(s)` URL on the cursor line in a Browser Buffer. |
+| `browser.open-buffer` | Open the focused File Buffer as a `file:///` URL in a Browser Buffer. |
+| `browser.dock` | Show or hide the Browser Dock. |
+| `browser.dock.focus` | Focus the Browser Dock. |
+| `browser.dock.leave` | Return focus from the Browser Dock. |
+| `browser.dock.next` | Move to the next entry in the Browser Dock. |
+| `browser.dock.previous` | Move to the previous entry in the Browser Dock. |
+| `browser.dock.open` | Open or focus the selected Browser Dock entry. |
+| `browser.dock.close` | Close the selected Browser Dock buffer. |
 
 ## Keybindings
 
 | Chord | Command | Scope |
 | --- | --- | --- |
-| `I` | `browser.focus-input` | Workspace (Normal) on browser buffer |
-| `Enter` / `Ctrl+Enter` | `browser.navigate` | Workspace (Insert) on browser buffer |
-| `Ctrl+r` | `browser.bookmark-rename` | Bookmarks picker extra |
-| `j` | `browser.dock.next` | BrowserDock |
-| `k` | `browser.dock.previous` | BrowserDock |
-| `Ctrl+d` | `browser.dock.close` | BrowserDock |
+| `Space o b` | `browser.open` | Workspace |
+| `Space o n` | `browser.navigate` | Workspace |
+| `Space o u` | `browser.url` | Workspace |
+| `Space f w` | `browser.open-buffer` | Workspace |
+| `j` | `browser.dock.next` | `Browser_Dock` |
+| `k` | `browser.dock.previous` | `Browser_Dock` |
+| `Enter` | `browser.dock.open` | `Browser_Dock` |
+| `Ctrl+d` | `browser.dock.close` | `Browser_Dock` |
+| `Esc` / `Ctrl+h` | `browser.dock.leave` | `Browser_Dock` |
 
-## Notes
+## Inline URL input
 
-Buffer kind comes from `buffer_kinds::BROWSER`. URL prompt placeholder defaults to `https://example.com`. The [Help Plugin](/plugins/help) opens docs search in a browser split.
+Each Browser Buffer displays a bordered URL input box at the top of the Pane above the page.
 
-shows a live web page in each **Browser Buffer** (`*browser: <url>*`, Buffer kind `Browser`). Code: `user/browser.odin` (commands), `libs/editor/browser.odin` (page state, bookmarks), `libs/app/browser.odin` and `libs/webview/` (the WebView2 host). Why WebView2 is driven over COM: ADR 0014 (`adr/0014-webview2-over-com.md` in the docs repository).
+- Focus it with `i` or `I` in Normal mode on a Browser Buffer, via `browser.focus-input`, or by clicking the header.
+- `Enter` or `Ctrl+Enter` navigates to the entered URL.
+- `Esc` cancels editing.
+- `Backspace` deletes the previous character; `Ctrl+u` or `Ctrl+w` clears the input.
 
-- **Layout.** The Buffer's first two rows show the URL and the page title; the page covers the rest of the Pane. Pages follow Pane layout and splits, hide while you are in another Workspace or while the picker or a Popup is open, and are destroyed when the Buffer closes.
-- **Tabs.** Each Browser Buffer is one tab. Switch between them with the buffer picker and tile them with Panes. There is no separate browser tab strip, dock, or popup browser.
-- **Keyboard.** Anything that enters Insert in a Browser Buffer (`i`, `a`, `o`), or `browser.focus`, gives the page the keyboard. `Esc` inside the page gives it back to the editor. Clicking a page focuses its Pane. `F12` opens DevTools.
-- **New windows.** A link that asks for a new window opens in a new Browser Buffer.
+To hand the keyboard to the web page itself, use `browser.focus` (`Esc` inside the page returns focus to the editor). Clicking the web page focuses its Pane; `F12` opens DevTools. Links that request a new window open in a new Browser Buffer.
 
-### Commands
+## Browser Dock
 
-| Command | Description |
-| --- | --- |
-| `browser.open` | Bookmark picker that doubles as a URL prompt. Pick a bookmark, or type a host or URL: it opens as typed, a bare host gets `https://`, `localhost` / `127.0.0.1` get `http://`. Opens a new Browser Buffer. |
-| `browser.navigate` | Same prompt; points the focused Browser Buffer at the choice instead of opening a new one. |
-| `browser.back` / `browser.forward` | Go back / forward in the focused Browser Buffer's history. |
-| `browser.reload` | Reload the focused Browser Buffer's page. |
-| `browser.focus` | Give the focused page the keyboard (`Esc` returns). |
-| `browser.bookmark-add` | Bookmark the focused page under its title (its URL when it has no title). |
-| `browser.url` | Open the first `http(s)` URL on the cursor line in a Browser Buffer. |
-| `browser.open-buffer` | Open the focused File Buffer as a `file:///` URL in a Browser Buffer. |
+The **Browser Dock** is a right-side dock toggled with `browser.dock` and focused with `browser.dock.focus`. It lists:
 
-### Bookmarks
+- Open Browser Buffers in the active Workspace (`assets/browser/tab.svg` for the focused Browser Buffer, `assets/browser/buffer.svg` for others).
+- Saved and built-in bookmarks (`assets/browser/bookmark.svg`).
 
-Bookmarks are saved in `browser-bookmarks.json` in the [state directory](/configuration) (`{"version":1,"bookmarks":[{"name","url"}]}`). Saved bookmarks list first, then three built-ins: **Volt docs**, **Volt docs search** and **Volt repository**.
+Use `j` / `k` to move, `Enter` to focus an open buffer or open a bookmark, `Ctrl+d` to close a listed Browser Buffer, and `Esc` or `Ctrl+h` to leave the dock.
 
-### Requirements
+## Bookmarks
+
+Bookmarks are saved in `browser-bookmarks.json` in the [state directory](/configuration) (`{"version":1,"bookmarks":[{"name","url"}]}`). Saved bookmarks list first, followed by three built-ins: **Volt docs**, **Volt docs search**, and **Volt repository**.
+
+## WebView2 Browser Extensions (Windows)
+
+On Windows, Volt enables WebView2 browser extensions (`ICoreWebView2EnvironmentOptions6` with `AreBrowserExtensionsEnabled = TRUE`) and automatically installs unpacked extensions into the WebView2 profile (`ICoreWebView2Profile7::AddBrowserExtension`) sequentially on startup.
+
+Place unpacked extensions in:
+
+```text
+<state dir>\webview2\extensions\
+```
+
+Both layouts are supported:
+
+- `<ext>\manifest.json`
+- `<ext-id>\<version>\manifest.json` (Chrome/Edge extension folder layout)
+
+## Requirements
 
 - Windows with the WebView2 Evergreen runtime (preinstalled on Windows 11). A `WebView2Loader.dll` next to `volt.exe` is used when present; otherwise Volt loads the installed runtime directly.
-- Browser profile data (cookies, cache) lives in `<state dir>\webview2`.
-- Without a runtime, or with the environment variable `VOLT_WEBVIEW=0`, Browser Buffers stay text-only (URL, title and a note) and page commands report that no WebView is available.
+- Browser profile data (cookies, cache, extensions) lives in `<state dir>\webview2`.
+- Without a runtime, or with the environment variable `VOLT_WEBVIEW=0`, Browser Buffers stay text-only (URL, title, and a note) and page commands report that no WebView is available.
+- The [Help Plugin](/plugins/help) opens docs search in a Browser Buffer.
 
 ## Related pages
 
